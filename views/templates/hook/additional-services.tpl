@@ -67,13 +67,6 @@
                     </div>
                 </div>
                 <div class="form-group-flex">
-                    <label class="control-label col-lg-6">{l s='Notice Of Non Deliverability' mod='dhldp'}</label>
-                    <div class="col-lg-6">
-                        <input class="form-control" type="checkbox" name="addit_services[{$addit_services.id_order_carrier|escape:'html':'UTF-8'}][NoticeOfNonDeliverability]"
-                                {if $addit_services.NoticeOfNonDeliverability == 1} checked="checked"{/if} value="1"/>
-                    </div>
-                </div>
-                <div class="form-group-flex">
                     <label class="control-label col-lg-6">{l s='Shipment handling for product' mod='dhldp'}</label>
                     <div class="col-lg-6">
                         <select name="addit_services[{$addit_services.id_order_carrier|escape:'html':'UTF-8'}][ShipmentHandling]"  class="fixed-width-xl form-control">
@@ -281,15 +274,6 @@
                     </div>
                 </div>
                 <div class="form-group-flex">
-                    <label class="control-label col-lg-6">{l s='Notice Of Non Deliverability' mod='dhldp'}
-                        <span class="help-box{if $is16}-f{/if}" data-toggle="popover" data-content="{l s='Delivery can only be signed for by yourself personally or by members of your household.' mod='dhldp'}"></span>
-                    </label>
-                    <div class="col-lg-6">
-                        <input class="form-control" type="checkbox" name="addit_services[{$addit_services.id_order_carrier|escape:'html':'UTF-8'}][NoticeOfNonDeliverability]"
-                                {if $addit_services.NoticeOfNonDeliverability == 1} checked="checked"{/if} value="1"/>
-                    </div>
-                </div>
-                <div class="form-group-flex">
                     <label class="control-label col-lg-6">{l s='Named Person Only' mod='dhldp'}
                         <span class="help-box{if $is16}-f{/if}" data-toggle="popover" data-content="{l s='With the service named person only you order that your parcels are only delivered to the recipient in person or to an authorized person. Extra charge in addition to the price of a parcel.' mod='dhldp'}"></span>
                     </label>
@@ -352,10 +336,7 @@
                                 <input class="form-control{if $is177} custom-select{else} datepicker{/if}"
                                        type="text"
                                        name="addit_services[{$addit_services.id_order_carrier|escape:'html':'UTF-8'}][PreferredDay]"
-                                       value="{if isset($smarty.post.addit_services[{$addit_services.id_order_carrier|escape:'html':'UTF-8'}]['PreferredDay'])}
-                                                            {$smarty.post.addit_services[{$addit_services.id_order_carrier|escape:'html':'UTF-8'}]['PreferredDay']|escape:'htmlall':'UTF-8'}
-                                                        {else}{$addit_services.PreferredDay|escape:'htmlall':'UTF-8'}
-                                                   {/if}"
+                                       value="{$addit_services.PreferredDay|escape:'htmlall':'UTF-8'}"
                                        maxlength="10" />
                                 {if $is177}</div>{/if}
                             {*                                <span class="help-block">{l s='yyyy-mm-dd' mod='dhldp'}</span>*}

@@ -18,7 +18,7 @@ class AdminDhldpInformationController extends ModuleAdminController
         $this->table = '';
         $this->bootstrap = true;
         $this->show_toolbar = false;
-        $this->multishop_context = Shop::CONTEXT_SHOP;
+        $this->multishop_context = Shop::CONTEXT_ALL | Shop::CONTEXT_GROUP | Shop::CONTEXT_SHOP;
         $this->context = Context::getContext();
 
         parent::__construct();
@@ -40,10 +40,6 @@ class AdminDhldpInformationController extends ModuleAdminController
 
     public function initContent()
     {
-        if (Shop::isFeatureActive() && Shop::getContext() != Shop::CONTEXT_SHOP) {
-            $this->displayInformation($this->l('You can only display the page in a shop context.'));
-            return;
-        }
         $this->content .= $this->module->displayMenu();
         $this->content .= $this->displayInfo();
         parent::initContent();

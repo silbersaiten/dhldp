@@ -91,7 +91,7 @@ Leeren Sie nach dem Update den PrestaShop- und Browsercache nur dann, wenn weite
 4. Fügen Sie unter **DHL Produkte** jedes Vertragsprodukt hinzu. Wählen Sie das Produkt anhand der mittleren zwei Zeichen der Abrechnungsnummer und tragen Sie die letzten zwei Zeichen als Teilnahme ein.
 5. Ordnen Sie unter **Versanddienste** jeden relevanten PrestaShop-Versanddienst der richtigen Produkt-/Teilnahmekombination zu. DHL-Aktionen erscheinen bei einer Bestellung nur bei vorhandener Zuordnung.
 6. Hinterlegen Sie die Absenderadresse. Straße und Hausnummer gehören in getrennte Felder. Alternativ wählen Sie eine GKP-Absenderreferenz und übernehmen diese exakt.
-7. Wählen Sie das passende Labelformat für den installierten Drucker. Lassen Sie für den ersten Test automatische Statuswechsel, automatische Warnungsannahme, sofortige Retouren und Zusatzservices ausgeschaltet.
+7. Wählen Sie das Labelformat für den Versanddrucker. Für ein beigelegtes Retourenlabel können Sie ein eigenes Format wählen. Bei der Standardauswahl gelten die Druckereinstellungen im DHL Geschäftskundenportal. Lassen Sie für den ersten Test automatische Statuswechsel, automatische Warnungsannahme, sofortige Retouren und Zusatzservices ausgeschaltet.
 8. Speichern Sie und erzeugen Sie ein Label für eine Testbestellung.
 
 Die Sandbox prüft den Modulablauf, nicht den Umfang Ihres Live-Vertrags. Erzeugen Sie vor dem Regelbetrieb zusätzlich ein kontrolliertes Testlabel im Live-Modus.
@@ -178,7 +178,7 @@ Bei der Sendungserstellung können je nach Service Absender- und Empfängernamen
 - Als DHL-Absenderland wird derzeit nur Deutschland unterstützt; die API-Version ist auf 2.1 festgelegt.
 - Es gibt keine Live-Tarifberechnung im Checkout und keinen Hintergrund-Worker. Die meisten API-Aufrufe laufen in der Webanfrage.
 - Produkt-/Serviceverfügbarkeit und Preise werden durch externe Konten und APIs bestimmt.
-- `cron_track.php` aktualisiert Trackingdaten mit dem geheimen Modulschlüssel; es gibt keinen Konsolenbefehl. Schützen Sie die Cron-URL.
+- Öffnen Sie den DHL-Trackinglink im Auftrag, um den Sendungsstatus zu sehen. Bei aktivierter automatischer Sendungsverfolgung aktualisiert `cron_track.php` die gespeicherten Statusmeldungen. Schützen Sie die Cron-URL mit dem geheimen Modulschlüssel.
 - Der Österreich-Absenderablauf, die separate Retourenportal-Anmeldung und die manuelle alte Tracking-URL aus der früheren Anleitung gelten für diese Version nicht.
 
 Für normale Labelerstellung muss kein Cache geleert werden. Leeren Sie ihn nach Updates nur bei weiterhin sichtbaren alten Assets oder Übersetzungen.

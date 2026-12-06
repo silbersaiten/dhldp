@@ -19,6 +19,9 @@
             <h2>{l s='The DHL business customer portal - your first address for dispatch management' mod='dhldp'}</h2>
             <p>{l s='The business customer portal of DHL package is easy to use and reliable online solution for editing your shipping orders.' mod='dhldp'}</p>
             <p>{l s='It offers a range of functions and services that will make you the daily delivery of the preparation to the final bill easier.' mod='dhldp'}</p>
+            <a class="btn btn-primary" href="https://www.dhl.de/kundewerden" target="_blank" rel="noopener noreferrer">
+                {l s='Become a DHL business customer' mod='dhldp'}
+            </a>
         </div>
     </div>
     <div class="col-lg-3">

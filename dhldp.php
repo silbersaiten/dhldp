@@ -7,7 +7,7 @@
  * @license   See joined file licence.txt
  * @category  Module
  * @support   silbersaiten <support@silbersaiten.de>
- * @version   3.2.14
+ * @version   3.2.19
  * @link      https://www.silbersaiten.de
  */
 
@@ -19,6 +19,7 @@ require_once(dirname(__FILE__) . '/classes/DHLDPApiRest.php');
 require_once(dirname(__FILE__) . '/classes/DHLDPLabel.php');
 require_once(dirname(__FILE__) . '/classes/DHLDPPackage.php');
 require_once(dirname(__FILE__) . '/classes/DHLDPOrder.php');
+require_once(dirname(__FILE__) . '/classes/DHLDPDeliveryPreferences.php');
 require_once(dirname(__FILE__) . '/classes/Helper/ConfigurationHelperTrait.php');
 require_once(dirname(__FILE__) . '/classes/Service/DHLRestService.php');
 require_once(dirname(__FILE__) . '/classes/DPRestApi.php');
@@ -46,7 +47,7 @@ class DhlDp extends Module
     {
         $this->name = 'dhldp';
         $this->tab = 'shipping_logistics';
-        $this->version = '3.2.14';
+        $this->version = '3.2.19';
         $this->author = 'Silbersaiten';
         $this->module_key = '96d5521c4c1259e8e87786597735aa4e';
         $this->need_instance = 0;
@@ -102,6 +103,7 @@ class DhlDp extends Module
         $return = true;
         $return &= parent::install();
         $return &= $this->createDbTables();
+        $return &= $this->installDeliveryPreferences();
         $return &= $this->installTab('AdminDhldp', 'DHL', 'AdminParentShipping', true);
         $return &= $this->installTab('AdminDhldpSettingsDhl', 'DHL settings', 'AdminParentShipping', false);
         $return &= $this->installTab('AdminDhldpSettingsDp', 'DHL DP settings', 'AdminParentShipping', false);
@@ -135,6 +137,28 @@ class DhlDp extends Module
 
         $this->dp_api->retrievePageFormats();
         return (bool)$return;
+    }
+
+    public function installDeliveryPreferences()
+    {
+        require_once __DIR__ . '/classes/DHLDPDeliveryPreferencesInstaller.php';
+        return DHLDPDeliveryPreferencesInstaller::install($this);
+    }
+
+    public function hookActionValidateOrder($params)
+    {
+        $order = $params['order'];
+        $mode = (int)self::getConfig('DHL_CHECKOUT_PREFERENCES', $order->id_shop);
+        if ($mode && self::getConfig('DHL_COUNTRY', $order->id_shop) === 'DE') {
+            $carriers = $this->getDhlCarriers(true, false, $order->id_shop);
+            $products = $this->dhldp_api_rest->getDefinedProducts('', 'DE', 'DE');
+            if (isset($carriers[$order->id_carrier])) {
+                $code = explode(':', $carriers[$order->id_carrier]['product']);
+                if (isset($products[$code[0]])) {
+                    DHLDPDeliveryPreferences::snapshot($order, $this->checkoutServices($mode, $products[$code[0]], $order->id_shop));
+                }
+            }
+        }
     }
 
     public function installApiCredentials()
@@ -372,6 +396,38 @@ class DhlDp extends Module
         $details = $this->dhldp_api_rest->getShipperDetails($packages);
         $def = $this->dhldp_api_rest->getDefinedProducts($aproduct_code[0], $receiver['countryISOCode'], $shipper['countryISOCode'], $this->dhldp_api_rest->getApiVersion());
 
+        $supported = isset($def['services']) && !$is_return && $receiver['countryISOCode'] === 'DE'
+            && $shipper['countryISOCode'] === 'DE' && empty($receiver['Locker']) && empty($receiver['PostOffice'])
+            ? $def['services'] : array();
+        $saved = $supported && !empty($order->id_cart)
+            ? DHLDPDeliveryPreferences::forOrder($order, $order_carrier->id_carrier, $order->id_address_delivery) : array();
+        $additional = array_replace($saved, isset($options['addit_services']) ? $options['addit_services'] : array());
+        // Accept the field name sent by older versions of the shipping form.
+        if (!isset($additional['NoNeighbourDelivery']) && isset($additional['NoticeOfNonDeliverability'])) {
+            $additional['NoNeighbourDelivery'] = $additional['NoticeOfNonDeliverability'];
+        }
+        unset($additional['NoticeOfNonDeliverability']);
+        foreach (array('PreferredLocation', 'PreferredNeighbour', 'PreferredDay', 'NoNeighbourDelivery') as $service) {
+            if (!in_array($service, $supported, true)) {
+                unset($additional[$service]);
+            }
+        }
+        if (!empty($additional['PreferredLocation']) && !empty($additional['PreferredNeighbour'])) {
+            $this->dhldp_api_rest->errors[] = $this->l('Choose either a drop-off location or a neighbour for this shipment.');
+            return false;
+        }
+        if (!empty($additional['PreferredNeighbour']) && !empty($additional['NoNeighbourDelivery'])) {
+            $this->dhldp_api_rest->errors[] = $this->l('Choose either a preferred neighbour or no neighbour delivery for this shipment.');
+            return false;
+        }
+        $preferredDay = isset($additional['PreferredDay']) ? trim($additional['PreferredDay']) : '';
+        $today = new DateTime('today', new DateTimeZone('Europe/Berlin'));
+        if ($preferredDay !== '' && $preferredDay <= $today->format('Y-m-d')) {
+            $this->dhldp_api_rest->errors[] = $this->l('The preferred delivery day has passed or is today. Update it before creating the label.');
+            return false;
+        }
+        $options['addit_services'] = $additional;
+
         if (self::getConfig('DHL_MODE', $id_shop) == 1) {
             $ekp = self::getConfig('DHL_LIVE_EKP', $id_shop);
         } else {
@@ -449,9 +505,6 @@ class DhlDp extends Module
         if (isset($options['addit_services']['ReturnImmediately']) && $options['addit_services']['ReturnImmediately'] != '') {
             $shipment_order['Shipment']['ShipmentDetails']['Service']['ReturnImmediately'] = array('active' => '1');
         }
-        if (isset($options['addit_services']['NoticeOfNonDeliverability']) && $options['addit_services']['NoticeOfNonDeliverability'] != '') {
-            $shipment_order['Shipment']['ShipmentDetails']['Service']['NoticeOfNonDeliverability'] = array('active' => '1');
-        }
         if (isset($options['addit_services']['ShipmentHandling']) && $options['addit_services']['ShipmentHandling'] != '') {
             $shipment_order['Shipment']['ShipmentDetails']['Service']['ShipmentHandling'] = array(
                 'active' => '1',
@@ -485,7 +538,7 @@ class DhlDp extends Module
         if (isset($options['addit_services']['PreferredDay']) && trim($options['addit_services']['PreferredDay']) != '') {
             $shipment_order['Shipment']['ShipmentDetails']['Service']['PreferredDay'] = array(
                 'active' => '1',
-                'details' => $options['addit_services']['PreferredDay']
+                'details' => trim($options['addit_services']['PreferredDay'])
             );
         }
         $goGreenPlusEnabled = Configuration::get('DHLDP_DHL_DEF_GOGREEN_PLUS', null, null, $order->id_shop);
@@ -527,14 +580,11 @@ class DhlDp extends Module
         if (isset($options['addit_services']['Personally']) && $options['addit_services']['Personally'] != '') {
             $shipment_order['Shipment']['ShipmentDetails']['Service']['Personally'] = array('active' => '1');
         }
-        if (isset($options['addit_services']['NoNeighbourDelivery']) && $options['addit_services']['NoNeighbourDelivery'] != '') {
+        if (isset($additional['NoNeighbourDelivery']) && (string)$additional['NoNeighbourDelivery'] === '1') {
             $shipment_order['Shipment']['ShipmentDetails']['Service']['NoNeighbourDelivery'] = array('active' => '1');
         }
         if (isset($options['addit_services']['NamedPersonOnly']) && $options['addit_services']['NamedPersonOnly'] != '') {
             $shipment_order['Shipment']['ShipmentDetails']['Service']['NamedPersonOnly'] = array('active' => '1');
-        }
-        if (isset($options['addit_services']['NoticeOfNonDeliverability']) && $options['addit_services']['NoticeOfNonDeliverability'] != '') {
-            $shipment_order['Shipment']['ShipmentDetails']['Service']['NoticeOfNonDeliverability'] = array('active' => '1');
         }
         if (isset($options['addit_services']['ReturnReceipt']) && $options['addit_services']['ReturnReceipt'] != '') {
             $shipment_order['Shipment']['ShipmentDetails']['Service']['ReturnReceipt'] = true;
@@ -586,7 +636,7 @@ class DhlDp extends Module
                 $shipment_order['Shipment']['ShipmentDetails']['Service']['ParcelOutletRouting']['details'] = $options['addit_services']['ParcelOutletRouting_details'];
             }
         }
-        if (isset($options['addit_services']['BulkyGoods']) && $options['addit_services']['BulkyGoods'] != '') {
+        if (!empty($options['addit_services']['BulkyGoods']) && in_array('BulkyGoods', $def['services'], true)) {
             $shipment_order['Shipment']['ShipmentDetails']['Service']['BulkyGoods'] = array('active' => '1');
         }
         if (isset($options['addit_services']['SignedForByRecipient']) && $options['addit_services']['SignedForByRecipient'] != '') {
@@ -614,13 +664,16 @@ class DhlDp extends Module
 
         $shipment_order_request = array('ShipmentOrder' => $shipment_order);
 
-        if ($this->dhldp_api_rest->getMajorApiVersion() == 3) {
-            $shipment_order_request['labelResponseType'] = 'URL';
-            if (self::getConfig('DHL_LABEL_FORMAT', $id_shop) != '') {
-                $shipment_order_request['labelFormat'] = self::getConfig('DHL_LABEL_FORMAT', $id_shop);
-            }
-            if (self::getConfig('DHL_RETOURE_LABEL_FORMAT', $id_shop) != '') {
-                $shipment_order_request['labelFormatRetoure'] = self::getConfig('DHL_RETOURE_LABEL_FORMAT', $id_shop);
+        $printFormat = self::getConfig('DHL_LABEL_FORMAT', $id_shop);
+        $formats = $this->getLabelFormats();
+        if (isset($formats[$printFormat]) && ($printFormat !== '100x70mm' || in_array($def['alias_v2'], array('V62KP', 'V66WPI'), true))) {
+            $shipment_order_request['printFormat'] = $printFormat;
+        }
+        if ($with_return) {
+            $returnFormat = self::getConfig('DHL_RETOURE_LABEL_FORMAT', $id_shop);
+            $returnFormats = $this->getRetoureLabelFormats();
+            if (isset($returnFormats[$returnFormat])) {
+                $shipment_order_request['retourePrintFormat'] = $returnFormat;
             }
         }
 
@@ -661,10 +714,16 @@ class DhlDp extends Module
             } else {
                 $dhl_label->cod_label_url = '';
             }
-            if (isset($response['returnLabelUrl'])) {
-                $dhl_label->return_label_url = $response['returnLabelUrl'];
-            } else {
-                $dhl_label->return_label_url = '';
+            $dhl_label->return_label_url = '';
+            if (isset($response['items'][0]['returnLabel'])) {
+                $dhl_label->return_label_url = $this->saveDhlLabelDocument(
+                    $response['items'][0]['returnLabel'],
+                    'return-' . $dhl_label->shipment_number
+                );
+            }
+            if ($with_return && $dhl_label->return_label_url === '') {
+                // Preserve the booked outbound shipment; retrying it would create a duplicate.
+                $this->dhldp_api_rest->warnings[] = $this->l('The shipping label was created, but the return label could not be saved. Check the shipment in DHL before creating another label.');
             }
             $dhl_label->is_complete = 1;
             $dhl_label->is_return = (int)$is_return;
@@ -742,7 +801,8 @@ class DhlDp extends Module
                     }
 
                     // mail for return label
-                    if (isset($response['returnLabelUrl']) && $response['returnLabelUrl'] != '' && (($pdf_decoded_return = Tools::file_get_contents($response['returnLabelUrl'])) != '')) {
+                    $return_pdf_file = $this->getLabelFilePathByLabelUrl($dhl_label->return_label_url);
+                    if ($return_pdf_file !== '' && ($pdf_decoded_return = Tools::file_get_contents($return_pdf_file)) !== false && $pdf_decoded_return !== '') {
                         $file_attachment = array(
                             'return_label' => array(
                                 'content' => $pdf_decoded_return,
@@ -792,7 +852,7 @@ class DhlDp extends Module
                         $template = 'dhl_return_label';
                         $subject = $this->l('Return label');
 
-                        $pdf_file = $this->getLabelFilePathByLabelUrl($response['labelUrl']);
+                        $pdf_file = $this->getLabelFilePathByLabelUrl($dhl_label->label_url);
 
                         if ($pdf_file != '') {
                             $file_attachment = array(
@@ -963,6 +1023,17 @@ class DhlDp extends Module
 
     public function hookDisplayHeader($params)
     {
+        if (isset($this->context->controller->php_self)
+            && in_array($this->context->controller->php_self, array('order', 'order-opc'), true)
+            && self::getConfig('DHL_CHECKOUT_PREFERENCES', $this->context->shop->id)) {
+            if (version_compare(_PS_VERSION_, '1.7', '<')) {
+                $this->context->controller->addJS($this->_path . 'views/js/delivery-preferences.js');
+            } else {
+                $this->context->controller->registerJavascript('dhldp-delivery-preferences',
+                    'modules/' . $this->name . '/views/js/delivery-preferences.js',
+                    array('position' => 'bottom', 'attributes' => 'defer', 'version' => $this->version));
+            }
+        }
         // restriction - only for germany
         if (($this->context->controller instanceof \PrestaShopBundle\Controller\Admin\Sell\Address\AddressController) &&
             self::getConfig('DHL_PFPS', $this->context->shop->id)) {
@@ -1151,23 +1222,125 @@ class DhlDp extends Module
 
     public function hookExtraCarrier($params)
     {
+        $cart = isset($params['cart']) ? $params['cart'] : $this->context->cart;
+        $preferences = $this->renderDeliveryPreferences($cart);
         if (self::getConfig('DHL_CONFIRMATION_PRIVATE')) {
-            $ids_dhl = $this->getDHLCarriers(true, true, $params['cart']->id_shop);
+            $ids_dhl = $this->getDHLCarriers(true, true, $cart->id_shop);
             if (is_array($ids_dhl) && count($ids_dhl)) {
                 $this->context->smarty->assign(
                     array(
                         'js_dhldp_path' => $this->getPathUri(),
                         'js_dhldp_carriers' => $ids_dhl,
-                        'dhl_permission_private' => DHLDPOrder::hasPermissionForTransferring($params['cart']->id)
+                        'dhl_permission_private' => DHLDPOrder::hasPermissionForTransferring($cart->id)
                     )
                 );
                 if (version_compare(_PS_VERSION_, '1.7', '>=') || version_compare(_PS_VERSION_, '1.6', '<')) {
-                    return $this->display(__FILE__, 'views/templates/hook/private-17.tpl');
+                    return $preferences . $this->display(__FILE__, 'views/templates/hook/private-17.tpl');
                 } else {
-                    return $this->display(__FILE__, 'views/templates/hook/private.tpl');
+                    return $preferences . $this->display(__FILE__, 'views/templates/hook/private.tpl');
                 }
             }
         }
+        return $preferences;
+    }
+
+    private function checkoutServices($mode, $product, $shop)
+    {
+        $allowed = array();
+        if (($mode & 1) && !in_array(self::getConfig('DHL_AGE_CHECK', $shop), array('A16', 'A18'), true)) {
+            $allowed = array('PreferredLocation', 'PreferredNeighbour');
+        }
+        if ($mode & 2) {
+            $allowed[] = 'PreferredDay';
+        }
+        return array_values(array_intersect($allowed, $product['services']));
+    }
+
+    private function deliveryOffer($cart)
+    {
+        $mode = (int)self::getConfig('DHL_CHECKOUT_PREFERENCES', $cart->id_shop);
+        if (!$mode || !$cart->id_address_delivery || self::getConfig('DHL_COUNTRY', $cart->id_shop) !== 'DE') {
+            return array();
+        }
+        $address = new Address((int)$cart->id_address_delivery);
+        if (!Validate::isLoadedObject($address) || Country::getIsoById($address->id_country) !== 'DE'
+            || !preg_match('/^\d{5}$/D', $address->postcode)
+            || preg_match('/^\s*(Packstation|Poststation|Postfiliale|Paketshop)/iu', $address->address1)) {
+            return array();
+        }
+        $products = $this->dhldp_api_rest->getDefinedProducts('', 'DE', 'DE');
+        $carriers = $this->getDhlCarriers(true, false, $cart->id_shop);
+        $available = $cart->getDeliveryOptionList();
+        $offers = array();
+        $days = null;
+        $start = new DateTime('today', new DateTimeZone('Europe/Berlin'));
+        $lead = max(0, (int)self::getConfig('DHL_HANDOVER_DAYS', $cart->id_shop));
+        $start = $start->modify('+' . $lead . ' days')->format('Y-m-d');
+        foreach ($carriers as $id => $carrier) {
+            $code = explode(':', $carrier['product']);
+            if (!isset($available[$address->id][$id . ','], $products[$code[0]])) {
+                continue;
+            }
+            $services = $this->checkoutServices($mode, $products[$code[0]], $cart->id_shop);
+            if (!$services) {
+                continue;
+            }
+            $offerDays = array();
+            if (in_array('PreferredDay', $services, true)) {
+                if ($days === null) {
+                    $days = DHLDPDeliveryPreferences::deliveryDays($address->postcode, $cart->id_shop, $this->context->cookie, $start);
+                }
+                $offerDays = $days;
+            }
+            $offers[$id] = array('services' => $services, 'days' => $offerDays, 'token' =>
+                DHLDPDeliveryPreferences::token($cart, $address, $id, $mode, $services, $offerDays, $start));
+        }
+        return array('address' => $address, 'offers' => $offers);
+    }
+
+    private function renderDeliveryPreferences($cart)
+    {
+        $data = $this->deliveryOffer($cart);
+        if (empty($data['offers'])) {
+            return '';
+        }
+        $address = $data['address'];
+        foreach ($data['offers'] as $id => &$offer) {
+            $saved = DHLDPDeliveryPreferences::read($cart->id, $address, $id);
+            $offer['method'] = '';
+            $offer['details'] = '';
+            foreach (array('PreferredLocation', 'PreferredNeighbour') as $method) {
+                if (in_array($method, $offer['services'], true) && !empty($saved[$method])) {
+                    $offer['method'] = $method;
+                    $offer['details'] = $saved[$method];
+                }
+            }
+            $offer['day'] = isset($saved['PreferredDay']) ? $saved['PreferredDay'] : '';
+            $offer['stale'] = (!empty($offer['day']) && !in_array($offer['day'], $offer['days'], true))
+                || (!empty($saved['PreferredLocation']) && $offer['method'] !== 'PreferredLocation')
+                || (!empty($saved['PreferredNeighbour']) && $offer['method'] !== 'PreferredNeighbour');
+        }
+        unset($offer);
+        $this->context->smarty->assign(array('dhldp_offers' => $data['offers'], 'dhldp_address' => $address->id,
+            'dhldp_save_url' => $this->context->link->getModuleLink($this->name, 'preferences', array(), true)));
+        return $this->display(__FILE__, 'views/templates/hook/delivery-preferences.tpl');
+    }
+
+    public function saveDeliveryPreferences($cart)
+    {
+        if (!$cart || !$cart->id || $cart->orderExists()) {
+            return false;
+        }
+        $data = $this->deliveryOffer($cart);
+        $id = (int)Tools::getValue('carrier');
+        $token = Tools::getValue('offer');
+        if (!isset($data['offers'][$id]) || !is_string($token) || !hash_equals($data['offers'][$id]['token'], $token)) {
+            return false;
+        }
+        $offer = $data['offers'][$id];
+        $values = DHLDPDeliveryPreferences::values(Tools::getValue('method', ''), Tools::getValue('details', ''),
+            Tools::getValue('day', ''), $offer['services'], $offer['days']);
+        return $values !== false && DHLDPDeliveryPreferences::save($cart, $data['address'], $id, $values);
     }
 
     public function hookDisplayAdminProductsExtra($params)
@@ -1933,6 +2106,10 @@ class DhlDp extends Module
     {
         $services_input = Tools::getValue('addit_services');
         $service_input = isset($services_input[$id_order_carrier]) ? $services_input[$id_order_carrier] : array();
+        if (!empty($order->id_cart)) {
+            $orderCarrier = new OrderCarrier((int)$id_order_carrier);
+            $service_input = array_replace(DHLDPDeliveryPreferences::forOrder($order, $orderCarrier->id_carrier, $id_address_delivery), $service_input);
+        }
 
         return array(
             'id_order_carrier' => $id_order_carrier,
@@ -1948,7 +2125,6 @@ class DhlDp extends Module
             'DeliveryTimeframe' => isset($service_input['DeliveryTimeframe']) ? $service_input['DeliveryTimeframe'] : '',
             'IndividualSenderRequirement' => isset($service_input['IndividualSenderRequirement']) ? $service_input['IndividualSenderRequirement'] : '',
             'PackagingReturn' => isset($service_input['PackagingReturn']) ? $service_input['PackagingReturn'] : '',
-            'NoticeOfNonDeliverability' => isset($service_input['NoticeOfNonDeliverability']) ? $service_input['NoticeOfNonDeliverability'] : '',
             'ShipmentHandling' => isset($service_input['ShipmentHandling']) ? $service_input['ShipmentHandling'] : '',
             'Endorsement' => isset($service_input['Endorsement']) ? $service_input['Endorsement'] : '',
             'VisualCheckOfAge' => isset($service_input['VisualCheckOfAge']) ? $service_input['VisualCheckOfAge'] : self::getConfig('DHL_AGE_CHECK', $order->id_shop),
@@ -1959,7 +2135,6 @@ class DhlDp extends Module
             'Personally' => isset($service_input['Personally']) ? $service_input['Personally'] : '',
             'NoNeighbourDelivery' => isset($service_input['NoNeighbourDelivery']) ? $service_input['NoNeighbourDelivery'] : '',
             'NamedPersonOnly' => isset($service_input['NamedPersonOnly']) ? $service_input['NamedPersonOnly'] : '',
-            'NoticeOfNonDeliverability' => isset($service_input['NoticeOfNonDeliverability']) ? $service_input['NoticeOfNonDeliverability'] : '',
             'ReturnReceipt' => isset($service_input['ReturnReceipt']) ? $service_input['ReturnReceipt'] : '',
             'Premium' => isset($service_input['Premium']) ? $service_input['Premium'] : self::getConfig('DHL_PREMIUM', $order->id_shop),
             'PostalDeliveryDutyPaid' => !empty($service_input['PostalDeliveryDutyPaid']),
@@ -2922,6 +3097,35 @@ class DhlDp extends Module
         return $this->getPathUri() . 'pdfs/' . basename($this->getLabelFileNameByLabelUrl($label_url));
     }
 
+    /** Persist a REST label document (URL or base64) before its download URL expires. */
+    public function saveDhlLabelDocument($document, $identifier)
+    {
+        if (!is_array($document)) {
+            return '';
+        }
+        $data = false;
+        if (isset($document['b64']) && is_string($document['b64'])) {
+            $data = base64_decode($document['b64'], true);
+        }
+        if ((!is_string($data) || strpos($data, '%PDF-') !== 0)
+            && !empty($document['url']) && is_string($document['url'])
+            && in_array(strtolower((string)parse_url($document['url'], PHP_URL_SCHEME)), array('https', 'http'), true)) {
+            try {
+                $data = Tools::file_get_contents($document['url']);
+            } catch (\Exception $e) {
+                return '';
+            }
+        }
+        if (!is_string($data) || strpos($data, '%PDF-') !== 0) {
+            return '';
+        }
+        try {
+            return $this->saveLabelFile($identifier, $data);
+        } catch (\Exception $e) {
+            return '';
+        }
+    }
+
     public function saveLabelFile($label_url, $data)
     {
         $label_file = $this->getLabelFileNameByLabelUrl($label_url);
@@ -3225,13 +3429,18 @@ class DhlDp extends Module
             '910-300-710' => array('name' => '910-300-710 (105x208mm)', 'desc' => $this->l('common label laser printing 105 x 208 mm (910-300-710)')),
             '910-300-600' => array('name' => '910-300-600 (103x199mm)', 'desc' => $this->l('common label thermal printing 103 x 199 mm (910-300-600, 910-300-610)')),
             '910-300-400' => array('name' => '910-300-400 (103x150mm)', 'desc' => $this->l('common label thermal printing 103 x 150 mm (910-300-400, 910-300-410)')),
+            '910-300-300' => array('name' => '910-300-300 (A5)'),
+            '910-300-610' => array('name' => '910-300-610'),
+            '910-300-410' => array('name' => '910-300-410'),
             '100x70mm' => array('name' => '100x70mm', 'desc' => $this->l('100 x 70 mm label (only for DHL Kleinpaket and Warenpost International)'))
         );
     }
 
     public function getRetoureLabelFormats()
     {
-        return $this->getLabelFormats();
+        $formats = $this->getLabelFormats();
+        unset($formats['100x70mm']);
+        return $formats;
     }
 
     public function getArrayOptionsForSelect($array)
@@ -3251,7 +3460,7 @@ class DhlDp extends Module
         $shipment_number = Tools::getValue('shipment_number');
         $id_package = DHLDPPackage::getPackageIDByShipmentNumber($shipment_number);
         if ($id_package) {
-            if ($this->getTrackData($shipment_number, $this->context->shop->id) === false) {
+            if ($this->getTrackData($shipment_number) === false) {
                 $errors = $this->getRestErrors();
                 $this->context->smarty->assign(
                     array(
@@ -3291,6 +3500,12 @@ class DhlDp extends Module
         // check last status for package before sending request;
         $id_package = DHLDPPackage::getPackageIDByShipmentNumber($shipment_number);
         if ($id_package) {
+            $order_data = DHLDPPackage::getOrderByPackageID($id_package);
+            if (!$order_data || ($id_shop !== null && (int)$id_shop !== (int)$order_data['id_shop'])) {
+                $this->dhldp_api_rest->errors[] = $this->l('Unable to find the shipment in the selected shop.');
+                return false;
+            }
+            $id_shop = (int)$order_data['id_shop'];
             $dhldp_package = new DHLDPPackage((int)$id_package);
             if ($dhldp_package->last_track_delivery == 1) {
                 //$this->setDeliveredStatusToOrder($id_package);
@@ -3313,10 +3528,14 @@ class DhlDp extends Module
                     }
                     $dhldp_package->last_track_date = date('Y-m-d H:i:s');
                     $dhldp_package->last_track_date_upd = date('Y-m-d H:i:s');
-                    $dhldp_package->save();
+                    if (!$dhldp_package->save()) {
+                        $this->dhldp_api_rest->errors[] = $this->l('Unable to save tracking data.');
+                        return false;
+                    }
                     if ($delivered == true) {
                         $this->setDeliveredStatusToOrder($id_package);
                     }
+                    return true;
                 } else {
                     return false;
                 }
@@ -3836,7 +4055,7 @@ class DhlDp extends Module
         $order_data = DHLDPPackage::getOrderByPackageID($id_package);
         if ($order_data && Configuration::get('DHLDP_DHL_CHANGE_OS_DELIVERED', null, null, $order_data['id_shop']) > 0) {
             $order = new Order((int)$order_data['id_order']);
-            $order_state = new OrderState((int)Configuration::get('DHLDP_DHL_CHANGE_OS_DELIVERED'), null, null, (int)$order->id_shop);
+            $order_state = new OrderState((int)Configuration::get('DHLDP_DHL_CHANGE_OS_DELIVERED', null, null, $order_data['id_shop']));
 
             if (Validate::isLoadedObject($order_state)) {
                 $current_order_state = $order->getCurrentOrderState();

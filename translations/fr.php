@@ -28,3 +28,4 @@ $_MODULE['<{dhldp}prestashop>dhldp_8733e6e89ceb14fa145ecd35cc889262'] = 'Dimensi
 $_MODULE['<{dhldp}prestashop>dhldp_a66bb4465e147ff5288872fc5746c89d'] = 'Il y a des erreurs sur le formulaire';
 $_MODULE['<{dhldp}prestashop>dhldp_cae971cce8843ea05b35bdaa849a0214'] = 'Vous devez sélectionner une boutique avant de configurer le module.';
 $_MODULE['<{dhldp}prestashop>order-list_27b0d838ac5d6ac64380f9acdb541f65'] = 'Services supplémentaires';
+$_MODULE['<{dhldp}prestashop>info_232b9c36344de349a43109254a0f3851'] = 'Devenir client professionnel DHL';

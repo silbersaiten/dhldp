@@ -91,7 +91,7 @@ After an update, clear the PrestaShop and browser cache only if old templates, t
 4. Under **DHL Products**, add each contracted product. Select the product using the middle two characters of its billing number and enter the final two characters as Participation.
 5. Under **Carriers**, assign every relevant PrestaShop carrier to the correct DHL product/participation combination. An order receives DHL actions only when its carrier is mapped.
 6. Enter the sender address. Keep street and house number in their separate fields. Alternatively select a GKP shipper reference and copy that reference exactly.
-7. Choose the label format for the installed printer. Leave automatic status changes, warning acceptance, immediate returns and extra services off for the first test.
+7. Choose the label format for the shipping printer. You can select a separate format for the enclosed return label. The default uses the printer settings in the DHL Business Customer Portal. Leave automatic status changes, warning acceptance, immediate returns and extra services off for the first test.
 8. Save and create a label for a test order.
 
 Sandbox proves the module workflow, not the contents of your live contract. Always repeat one controlled test in Live mode before normal shipping.
@@ -178,7 +178,7 @@ Shipment creation can transmit sender and recipient names, addresses, contents, 
 - Current DHL shipper-country support is Germany only; API version is fixed to 2.1.
 - There is no live checkout-rate calculation, background queue or worker. Most API calls run in the web request.
 - Product/service availability and prices are controlled by external accounts and APIs.
-- Tracking is updated by `cron_track.php` using the module secure key; there is no console command. Protect the cron URL.
+- Open the DHL tracking link in the order to see shipment progress. On installations with automatic tracking enabled, `cron_track.php` refreshes shipment statuses. Protect its URL with the module secure key.
 - The old guide's Austrian sender workflow, separate Retoure Portal login and manual legacy tracking URL do not describe this version.
 
 Normal label creation requires no cache clearing. Clear cache after an update only when old assets or translations remain.

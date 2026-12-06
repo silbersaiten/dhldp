@@ -652,3 +652,5 @@ $_MODULE['<{dhldp}prestashop>update-address_ca1eacb3670d1e167817656e4135174a'] =
 $_MODULE['<{dhldp}prestashop>update-address_79e85d59bed15e16ac84dc4e8b38c63b'] = 'Hausnummer';
 $_MODULE['<{dhldp}prestashop>update-address_32e20907c5faa0e386c554d5d0062f29'] = 'Adresshinzufügung';
 $_MODULE['<{dhldp}prestashop>update-address_764ad073cb3f7e9f3fa20efd70416bcf'] = 'Länder-ISO-Code';
+$_MODULE['<{dhldp}prestashop>info_232b9c36344de349a43109254a0f3851'] = 'DHL Kunde werden';
+$_MODULE['<{dhldp}prestashop>dhldp_01b1d3fc4ccaf05a97eeebb17ee1bbe8'] = 'Bitte wählen Sie entweder einen Wunschnachbarn oder den Ausschluss der Nachbarschaftszustellung.';

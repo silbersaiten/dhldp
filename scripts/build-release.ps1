@@ -6,7 +6,12 @@ param(
 $ErrorActionPreference = "Stop"
 $moduleRoot = Split-Path -Parent $PSScriptRoot
 $moduleName = "dhldp"
-$version = "3.2.9"
+$moduleSource = Get-Content -Raw -LiteralPath (Join-Path $moduleRoot "dhldp.php")
+$versionMatch = [regex]::Match($moduleSource, '(?m)^\s*\$this->version\s*=\s*''([^'']+)'';')
+if (-not $versionMatch.Success) {
+    throw "Cannot determine the module version from dhldp.php."
+}
+$version = $versionMatch.Groups[1].Value
 $distDir = Join-Path $moduleRoot "dist"
 $stageRoot = Join-Path $distDir ".build"
 $stageModule = Join-Path $stageRoot $moduleName
@@ -84,6 +89,17 @@ $excludedNames = @(
 )
 Get-ChildItem -LiteralPath $moduleRoot -Force | Where-Object { $excludedNames -notcontains $_.Name } | ForEach-Object {
     Copy-Item -LiteralPath $_.FullName -Destination $stageModule -Recurse -Force
+}
+
+# PrestaShop 9.0 reads the current back-office language's XML before the PHP version.
+$descriptorPath = Join-Path $stageModule "config.xml"
+[xml]$descriptor = Get-Content -Raw -LiteralPath $descriptorPath
+$descriptor.module.version = $version
+$descriptor.Save($descriptorPath)
+Get-ChildItem -LiteralPath (Join-Path $stageModule "translations") -Filter "*.php" | Where-Object {
+    $_.BaseName -match '^[a-z]{2}$' -and $_.BaseName -ne 'en'
+} | ForEach-Object {
+    Copy-Item -LiteralPath $descriptorPath -Destination (Join-Path $stageModule ("config_{0}.xml" -f $_.BaseName)) -Force
 }
 
 if (Test-Path -LiteralPath $zipPath) {

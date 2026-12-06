@@ -139,7 +139,7 @@ class DHLRestService
 
         $response = $this->api->getDhlReturnLabel($return_order, $id_shop);
 
-        if (!is_array($response) || empty($response['shipmentNo']) || empty($response['label']) || empty($response['label']['b64'])) {
+        if (!is_array($response) || empty($response['shipmentNo']) || empty($response['label'])) {
             return false;
         }
 
@@ -150,8 +150,9 @@ class DHLRestService
         $dhldp_label->shipment_number = $response['shipmentNo'];
 
         $labelIdentifier = 'return-' . $dhldp_label->shipment_number;
-        $dhldp_label->label_url = $this->module->saveLabelFile($labelIdentifier, base64_decode($response['label']['b64']));
+        $dhldp_label->label_url = $this->module->saveDhlLabelDocument($response['label'], $labelIdentifier);
         if (!$dhldp_label->label_url) {
+            $this->api->errors[] = $this->module->l('DHL created the return shipment, but its PDF could not be saved. Check the shipment in DHL before creating another label.');
             return false;
         }
 

@@ -1,6 +1,24 @@
 # DHL Deutschepost
 
 ## Changelog
+#### 3.2.19
+* The Contact us link in the module menu opens the contact form on silbersaiten.de.
+
+#### 3.2.18
+* DHL Paket labels now send the selected no-neighbour-delivery service to DHL.
+* The Information tab opens in all multishop contexts and links to DHL business customer registration.
+
+#### 3.2.17
+* Shows DHL delivery preferences directly below the carrier list, before the order comment and Continue button. The fields follow the selected carrier when the checkout updates.
+
+#### 3.2.16
+* Repairs incomplete 3.2.15 upgrades by checking the delivery preferences table and registering the order hook with the installed module ID. Existing delivery preferences are preserved.
+
+#### 3.2.15
+* Added Sperrgut for DHL Europaket (V54). Single and bulk label creation use the shipping and enclosed-return print formats selected for each shop. An empty selection uses the printer settings in the DHL Business Customer Portal.
+* Added DHL drop-off location, preferred neighbour and delivery day to checkout for eligible German home deliveries. Enable the services in the DHL miscellaneous settings and set the expected number of calendar days until handover. The order retains the buyer's selection for single and bulk labels.
+* For live delivery dates, provision the partner application's DHL Checkout credentials as `DHLDP_CHECKOUT_APP_ID` and `DHLDP_CHECKOUT_APP_TOKEN` (server environment or global PrestaShop configuration). DHL availability requests use the merchant's configured EKP. The sandbox uses the module's existing sandbox access.
+
 #### 3.2.14 (09.11.2026)
 * Added pDDP support for DHL Paket International shipments to the United States and Puerto Rico.
 * Clarified the difference between item net weight and shipment weight including packaging.

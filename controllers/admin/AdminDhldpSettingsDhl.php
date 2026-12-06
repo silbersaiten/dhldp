@@ -438,6 +438,8 @@ class AdminDhldpSettingsDhlController extends ModuleAdminController
                         Configuration::updateValue('DHLDP_DHL_CREATE_MANIFEST_IN_ORDER', (int)Tools::getValue('DHLDP_DHL_CREATE_MANIFEST_IN_ORDER', (int)DhlDp::getConfig('DHL_CREATE_MANIFEST_IN_ORDER'))) &&
                         Configuration::updateValue('DHLDP_DHL_INTRANSIT_MAIL', (int)Tools::getValue('DHLDP_DHL_INTRANSIT_MAIL', (int)DhlDp::getConfig('DHL_INTRANSIT_MAIL'))) &&
                         Configuration::updateValue('DHLDP_DHL_CONFIRMATION_PRIVATE', (int)Tools::getValue('DHLDP_DHL_CONFIRMATION_PRIVATE', (int)DhlDp::getConfig('DHL_CONFIRMATION_PRIVATE'))) &&
+                        Configuration::updateValue('DHLDP_DHL_CHECKOUT_PREFERENCES', (int)Tools::getValue('DHLDP_DHL_CHECKOUT_PREFERENCES', DhlDp::getConfig('DHL_CHECKOUT_PREFERENCES')) & 3) &&
+                        Configuration::updateValue('DHLDP_DHL_HANDOVER_DAYS', max(0, (int)Tools::getValue('DHLDP_DHL_HANDOVER_DAYS', DhlDp::getConfig('DHL_HANDOVER_DAYS')))) &&
                         Configuration::updateValue('DHLDP_DHL_RETURN_MAIL', (int)Tools::getValue('DHLDP_DHL_RETURN_MAIL', (int)DhlDp::getConfig('DHL_RETURN_MAIL'))) &&
                         Configuration::updateValue('DHLDP_DHL_LABEL_WITH_RETURN', (int)Tools::getValue('DHLDP_DHL_LABEL_WITH_RETURN', (int)DhlDp::getConfig('DHL_LABEL_WITH_RETURN'))) &&
                         Configuration::updateValue('DHLDP_DHL_LABEL_IGNORE_WARNING', (int)Tools::getValue('DHLDP_DHL_LABEL_IGNORE_WARNING', (int)DhlDp::getConfig('DHL_LABEL_IGNORE_WARNING'))) &&
@@ -535,7 +537,7 @@ class AdminDhldpSettingsDhlController extends ModuleAdminController
         $fields_value_keys = array('DHL_MODE', 'DHL_RETURN_PARTICIPATION', 'DHL_LIVE_USER', 'DHL_LIVE_SIGN',
             'DHL_LIVE_EKP', 'DHL_LOG', 'DHL_REF_NUMBER', 'DHL_ORDER_WEIGHT', 'DHL_WEIGHT_RATE', 'DHL_PACK_WEIGHT', 'DHL_AGE_CHECK', 'DHL_PREMIUM',
             'DHL_PFPS', 'DHL_PFPS_MAP', 'DHL_GOOGLEMAPAPIKEY', 'DHL_CHANGE_OS', 'DHL_RETURN_MAIL', 'DHL_INTRANSIT_MAIL', 'DHL_LABEL_WITH_RETURN', 'DHL_LABEL_IGNORE_WARNING',
-            'DHL_CONFIRMATION_PRIVATE', 'DHL_CREATE_MANIFEST_IN_ORDER', 'DHL_RETURNS_EXTEND', 'DHL_RETURNS_RP', 'DHL_RETURNS_IMMED', 'DHL_RETOUREPORTAL_ID', 'DHL_RETOUREPORTAL_DNAME',
+            'DHL_CHECKOUT_PREFERENCES', 'DHL_HANDOVER_DAYS', 'DHL_CONFIRMATION_PRIVATE', 'DHL_CREATE_MANIFEST_IN_ORDER', 'DHL_RETURNS_EXTEND', 'DHL_RETURNS_RP', 'DHL_RETURNS_IMMED', 'DHL_RETOUREPORTAL_ID', 'DHL_RETOUREPORTAL_DNAME',
             'DHL_RETOUREPORTAL_USER', 'DHL_RETOUREPORTAL_PASS', 'DHL_SHIPPER_TYPE', 'DHL_COMPANY_NAME_1', 'DHL_COMPANY_NAME_2', 'DHL_CONTACT_PERSON',
             'DHL_STREET_NAME', 'DHL_STREET_NUMBER', 'DHL_ZIP', 'DHL_CITY', 'DHL_STATE', 'DHL_PHONE', 'DHL_EMAIL', 'DHL_REFERENCE', 'DHL_ACCOUNT_OWNER',
             'DHL_ACCOUNT_NUMBER', 'DHL_BANK_CODE', 'DHL_BANK_NAME', 'DHL_IBAN', 'DHL_BIC', 'DHL_NOTE', 'DHL_NOTE2', 'DHL_DEFAULT_LENGTH', 'DHL_DEFAULT_WIDTH',
@@ -989,6 +991,23 @@ class AdminDhldpSettingsDhlController extends ModuleAdminController
                                 ),
                             ),
                             array(
+                                'type' => 'select',
+                                'name' => 'DHLDP_DHL_CHECKOUT_PREFERENCES',
+                                'label' => $this->module->l('DHL delivery preferences at checkout'),
+                                'desc' => $this->module->l('Preferred delivery days may incur a DHL contract fee. The module does not charge the shopper.'),
+                                'options' => array('id' => 'id', 'name' => 'name', 'query' => array(
+                                    array('id' => 0, 'name' => $this->module->l('Disabled')),
+                                    array('id' => 1, 'name' => $this->module->l('Drop-off location and neighbour')),
+                                    array('id' => 2, 'name' => $this->module->l('Preferred delivery day only')),
+                                    array('id' => 3, 'name' => $this->module->l('Drop-off location, neighbour and delivery day')),
+                                )),
+                            ),
+                            array(
+                                'type' => 'text', 'name' => 'DHLDP_DHL_HANDOVER_DAYS', 'class' => 'fixed-width-sm',
+                                'label' => $this->module->l('Calendar days until handover to DHL'),
+                                'desc' => $this->module->l('Use 0 for same-day dispatch. DHL calculates delivery dates from the expected handover date.'),
+                            ),
+                            array(
                                 'type' => 'switch',
                                 'name' => 'DHLDP_DHL_CONFIRMATION_PRIVATE',
                                 'label' => $this->module->l('Enable customer confirmation for permission transferring private information to DHL service'),
@@ -1069,6 +1088,7 @@ class AdminDhldpSettingsDhlController extends ModuleAdminController
                                 'name' => 'DHLDP_DHL_RETOURE_LABEL_FORMAT',
                                 'type' => 'select',
                                 'label' => $this->module->l('Retoure label format'),
+                                'desc' => $this->module->l('Applies to the return label enclosed with the outbound shipment.'),
                                 'disabled' => false,
                                 'options' => array(
                                     'query' => array_merge(

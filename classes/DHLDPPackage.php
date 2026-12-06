@@ -53,17 +53,17 @@ class DHLDPPackage extends ObjectModel
     {
         return Db::getInstance()->getRow('select o.id_shop, o.id_order from '._DB_PREFIX_.'orders o, '._DB_PREFIX_.'order_carrier oc, '._DB_PREFIX_.'dhldp_label dhldpl, 
         '._DB_PREFIX_.'dhldp_package dhldpp WHERE o.id_order=oc.id_order AND oc.id_order_carrier=dhldpl.id_order_carrier 
-        AND dhldpl.id_dhldp_label=dhldpl.id_dhldp_label AND dhldpp.id_dhldp_package='.(int)$id_dhldp_package);
+        AND dhldpp.id_dhldp_label=dhldpl.id_dhldp_label AND dhldpp.id_dhldp_package='.(int)$id_dhldp_package);
     }
 
     public static function getPackageIDByShipmentNumber($shipment_number)
     {
-        return Db::getInstance()->getValue('SELECT id_dhldp_label FROM `'._DB_PREFIX_.'dhldp_package` WHERE shipment_number=\''.pSql($shipment_number).'\'');
+        return Db::getInstance()->getValue('SELECT id_dhldp_package FROM `'._DB_PREFIX_.'dhldp_package` WHERE shipment_number=\''.pSql($shipment_number).'\'');
     }
 
     public static function getPackagesForTracking($id_shop) {
         return Db::getInstance()->executes('SELECT p.shipment_number FROM `'._DB_PREFIX_.'dhldp_package` p, '._DB_PREFIX_.'dhldp_label l, '._DB_PREFIX_.'order_carrier oc, 
         '._DB_PREFIX_.'orders o   WHERE oc.id_order=o.id_order AND l.id_order_carrier=oc.id_order_carrier AND p.id_dhldp_label=l.id_dhldp_label 
-        AND p.last_track_delivery!=1 AND o.id_shop='.(int)$id_shop);
+        AND (p.last_track_delivery IS NULL OR p.last_track_delivery!=1) AND o.id_shop='.(int)$id_shop);
     }
 }

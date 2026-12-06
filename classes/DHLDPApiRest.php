@@ -29,6 +29,8 @@ require_once(dirname(__FILE__) . '/DHLDPRestClient.php');
 
 class DHLDPApiRest
 {
+    public $module;
+    public $api_version;
     public $errors = [];
     public $warnings = [];
     public $confirmations = [];
@@ -36,6 +38,7 @@ class DHLDPApiRest
     public static $cig_endpoint_sandbox = 'https://api-sandbox.dhl.com/parcel/de/shipping/v2';
     public static $cig_endpoint_live = 'https://api-eu.dhl.com/parcel/de/shipping/v2/';
     public static $tracking_url = 'https://nolp.dhl.de/nextt-online-public/set_identcodes.do?lang=de&idc=[tracking_number]';
+    public static $tracking_endpoint = 'https://api-eu.dhl.com/track/shipments';
     public static $supported_shipper_countries = ['DE' => ['api_versions' => ['2.1']]];
     public static $dhl_sbx_user;
     public static $dhl_sbx_pass;
@@ -117,10 +120,9 @@ class DHLDPApiRest
                     'PreferredNeighbour',
                     'PreferredLocation',
                     'NamedPersonOnly',
-                    'NoticeOfNonDeliverability',
+                    'NoNeighbourDelivery',
                     'IdentCheck',
                     'PreferredDay',
-                    'NoticeOfNonDeliverability',
                     'DHLRetoure',
                     'GoGreenPlus',
                     'ParcelOutletRouting', // *NEW
@@ -191,6 +193,7 @@ class DHLDPApiRest
                 //For REST API
                 'services' => [
                     'AdditionalInsurance',
+                    'BulkyGoods',
                 ],
             ),
             'V62KP' => array(
@@ -695,6 +698,89 @@ class DHLDPApiRest
         return $weight_PS;
     }
 
+    /** Query Shipment Tracking - Unified and keep the package storage contract. */
+    public function callDhlTrackingApi($shipment_number, $id_shop = null)
+    {
+        $this->errors = array();
+        $this->warnings = array();
+        $this->confirmations = array();
+        $this->responseMessages = array();
+        if ((int)Configuration::get('DHLDP_DHL_MODE', null, null, $id_shop) !== 1) {
+            $this->errors[] = 'DHL tracking is only available for live shipments.';
+            return false;
+        }
+        // Direct API access is for a deployment controlled by the key owner.
+        // Keep this credential outside the distributed module and shop database.
+        $apiKey = trim((string)getenv('DHLDP_UNIFIED_TRACKING_API_KEY'));
+        if ($apiKey === '') {
+            $this->errors[] = 'Automatic tracking is unavailable for this installation. Use the DHL tracking link in the order.';
+            return false;
+        }
+        $shipment_number = trim((string)$shipment_number);
+        if ($shipment_number === '') {
+            $this->errors[] = 'A shipment number is required for DHL tracking.';
+            return false;
+        }
+
+        $client = new DHLDPRestClient(array(
+            'savelog_callback' => 'DHLDP::logToFile',
+            'curl_options' => array(CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 30),
+        ));
+        try {
+            $response = $client->get(self::$tracking_endpoint, array(
+                'trackingNumber' => $shipment_number,
+                'service' => 'parcel-de',
+                'language' => 'de',
+            ), array('DHL-API-Key' => $apiKey, 'Accept' => 'application/json'));
+            if ($response->error) {
+                $this->errors[] = 'DHL tracking request failed: ' . $response->error;
+                return false;
+            }
+            $data = $this->getResponse($response->decodeResponse(), (int)$response->info->http_code);
+            if ($data === false) {
+                return false;
+            }
+            return $this->getTrackingStatus($data, $shipment_number);
+        } catch (\Exception $e) {
+            $this->errors[] = 'DHL tracking request failed: ' . $e->getMessage();
+            return false;
+        }
+    }
+
+    public function getTrackingStatus(array $data, $shipment_number)
+    {
+        $matches = array();
+        foreach (isset($data['shipments']) && is_array($data['shipments']) ? $data['shipments'] : array() as $shipment) {
+            if (!is_array($shipment) || (isset($shipment['service']) && $shipment['service'] !== 'parcel-de')) {
+                continue;
+            }
+            $ids = array(isset($shipment['id']) ? (string)$shipment['id'] : '');
+            if (isset($shipment['details']['pieceIds']) && is_array($shipment['details']['pieceIds'])) {
+                $ids = array_merge($ids, array_map('strval', $shipment['details']['pieceIds']));
+            }
+            if (in_array((string)$shipment_number, $ids, true)) {
+                $matches[] = $shipment;
+            }
+        }
+        if (count($matches) !== 1 || empty($matches[0]['status']['statusCode'])
+            || !is_string($matches[0]['status']['statusCode'])) {
+            $this->errors[] = 'DHL tracking returned no unique shipment status for this shipment number.';
+            return false;
+        }
+        $status = $matches[0]['status'];
+        $code = (string)$status['statusCode'];
+        $description = !empty($status['description']) ? $status['description']
+            : (isset($status['status']) ? $status['status'] : $code);
+        // last_track_status is VARCHAR(10); pre-transit is the only longer API code.
+        $storedCodes = array('pre-transit' => 'pretransit', 'transit' => 'transit',
+            'delivered' => 'delivered', 'failure' => 'failure', 'unknown' => 'unknown');
+        return array(
+            'status-code' => isset($storedCodes[$code]) ? $storedCodes[$code] : 'unknown',
+            'short-status' => Tools::substr((string)$description, 0, 400),
+            'delivery-event-flag' => $code === 'delivered' ? 1 : 0,
+        );
+    }
+
     public function getDhlReturnLabel($data, $id_shop = null)
     {
         $this->responseMessages = [];
@@ -721,6 +807,21 @@ class DHLDPApiRest
         }
     }
 
+    private function getShipmentOrderUrl($endpoint, array $params, array $query)
+    {
+        if (!empty($params['printFormat'])) {
+            $query['printFormat'] = $params['printFormat'];
+        }
+        if (!empty($params['ShipmentOrder']['services']['dhlRetoure'])) {
+            // The order screen stores and prints the enclosed return label as a separate PDF.
+            $query['combine'] = 'false';
+            if (!empty($params['retourePrintFormat'])) {
+                $query['retourePrintFormat'] = $params['retourePrintFormat'];
+            }
+        }
+        return rtrim($endpoint, '/') . '/orders?' . http_build_query($query, '', '&');
+    }
+
     public function callDhlApi($function, $params, $id_shop = null)
     {
         $this->responseMessages = [];
@@ -739,7 +840,7 @@ class DHLDPApiRest
             $data = [];
             $method = 'GET';
             if ($function === 'createShipmentOrder') {
-                $trackingEndpoint = rtrim($trackingEndpoint, '/') . '/orders?includeDocs=URL';
+                $trackingEndpoint = $this->getShipmentOrderUrl($trackingEndpoint, $params, array('includeDocs' => 'URL'));
                 $shipments = [];
                 $shipments['product'] = isset($params['ShipmentOrder']['shipments']['product']) ? $params['ShipmentOrder']['shipments']['product'] : null;
                 $shipments['billingNumber'] = isset($params['ShipmentOrder']['shipments']['billingNumber']) ? $params['ShipmentOrder']['shipments']['billingNumber'] : null;
@@ -748,7 +849,9 @@ class DHLDPApiRest
                 $shipments['consignee'] = isset($params['ShipmentOrder']['shipments']['consignee']) ? $params['ShipmentOrder']['shipments']['consignee'] : null;
                 $shipments['details'] = isset($params['ShipmentOrder']['shipments']['details']) ? $params['ShipmentOrder']['shipments']['details'] : null;
                 $shipments['customs'] = isset($params['ShipmentOrder']['customs']) ? $params['ShipmentOrder']['customs'] : null;
-                $shipments['services'] = isset($params['ShipmentOrder']['services']) ? $params['ShipmentOrder']['services'] : null;
+                if (!empty($params['ShipmentOrder']['services'])) {
+                    $shipments['services'] = $params['ShipmentOrder']['services'];
+                }
 
                 $data = array(
                     'profile' => isset($params['ShipmentOrder']['profile']) ? $params['ShipmentOrder']['profile'] : null,
@@ -869,7 +972,7 @@ class DHLDPApiRest
         } else {
             $trackingEndpoint = self::$cig_endpoint_sandbox;
         }
-        $trackingEndpoint = rtrim($trackingEndpoint, '/') . '/orders?validate=true';
+        $trackingEndpoint = $this->getShipmentOrderUrl($trackingEndpoint, $params, array('validate' => 'true'));
 
         $shipments = [];
         $shipments['product'] = $params['ShipmentOrder']['shipments']['product'];
@@ -997,10 +1100,10 @@ class DHLDPApiRest
         $result = [];
 
         if (isset($services['Service']['PreferredLocation']) && $services['Service']['PreferredLocation']['active'] == "1") {
-            $result['preferredLocation'] = $this->cutText($services['Service']['PreferredLocation']['details'], 99);
+            $result['preferredLocation'] = Tools::substr(strip_tags($services['Service']['PreferredLocation']['details']), 0, 100);
         }
         if (isset($services['Service']['PreferredNeighbour']) && $services['Service']['PreferredNeighbour']['active'] == "1") {
-            $result['preferredNeighbour'] = $this->cutText($services['Service']['PreferredNeighbour']['details'], 99);
+            $result['preferredNeighbour'] = Tools::substr(strip_tags($services['Service']['PreferredNeighbour']['details']), 0, 100);
         }
         if (isset($services['Service']['VisualCheckOfAge']) && $services['Service']['VisualCheckOfAge']['active'] == "1") {
             $result['visualCheckOfAge'] = $services['Service']['VisualCheckOfAge']['type'];
@@ -1011,7 +1114,7 @@ class DHLDPApiRest
         if (isset($services['Service']['SignedForByRecipient']) && $services['Service']['SignedForByRecipient']['active'] == "1") {
             $result['signedForByRecipient'] = true;
         }
-        if (isset($services['Service']['NoticeOfNonDeliverability']) && $services['Service']['NoticeOfNonDeliverability']['active'] == "1") {
+        if (isset($services['Service']['NoNeighbourDelivery']) && $services['Service']['NoNeighbourDelivery']['active'] == "1") {
             $result['noNeighbourDelivery'] = true;
         }
         if (isset($services['Service']['ParcelOutletRouting']) && $services['Service']['ParcelOutletRouting']['active'] == "1") {
@@ -1020,11 +1123,15 @@ class DHLDPApiRest
         //Ident Check
         if (isset($services['Service']['IdentCheck']) && $services['Service']['IdentCheck']['active'] == "1") {
             $result['identCheck'] = [
-                "firstName" => $services['Service']['IdentCheck']['Ident']['surname'],
-                "lastName" => $services['Service']['IdentCheck']['Ident']['givenName'],
-                "dateOfBirth" => $services['Service']['IdentCheck']['Ident']['dateOfBirth'],
-                "minimumAge" => $services['Service']['IdentCheck']['Ident']['minimumAge'],
+                "firstName" => trim($services['Service']['IdentCheck']['Ident']['givenName']),
+                "lastName" => trim($services['Service']['IdentCheck']['Ident']['surname']),
             ];
+            foreach (array('dateOfBirth', 'minimumAge') as $field) {
+                if (isset($services['Service']['IdentCheck']['Ident'][$field])
+                    && trim($services['Service']['IdentCheck']['Ident'][$field]) !== '') {
+                    $result['identCheck'][$field] = trim($services['Service']['IdentCheck']['Ident'][$field]);
+                }
+            }
         }
         // Preferred Day
         if (isset($services['Service']['PreferredDay']) && $services['Service']['PreferredDay']['active'] == "1") {

@@ -29,6 +29,9 @@ if (Tools::isPHPCLI() && isset($argc) && isset($argv)) {
 if (Tools::getValue('secure_key') != Configuration::getGlobalValue('DHLDP_DHL_SECURE_KEY')) {
     die('Secure key is wrong');
 } else {
+    if (trim((string)getenv('DHLDP_UNIFIED_TRACKING_API_KEY')) === '') {
+        return;
+    }
     $module = new DhlDp();
 
     $shops = Shop::getShops(true, null, true);

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module>
+    <name>dhldp</name>
+    <displayName>DHL Deutschepost</displayName>
+    <version>3.2.19</version>
+    <description>DHL and Deutschepost shipment service</description>
+    <author>Silbersaiten</author>
+    <tab>shipping_logistics</tab>
+    <confirmUninstall>Are you sure you want to uninstall?</confirmUninstall>
+    <is_configurable>1</is_configurable>
+    <need_instance>0</need_instance>
+</module>

@@ -509,3 +509,4 @@ $_MODULE['<{dhldp}prestashop>update_address_e4eb5dadb6ee84c5c55a8edf53f6e554'] =
 $_MODULE['<{dhldp}prestashop>update_address_ed19828a6564d394777c2624630ddef3'] = 'Kommunikations Telefonnummer';
 $_MODULE['<{dhldp}prestashop>update_address_f73f968366a453703a8a4309874c3917'] = 'Kommunikations Handynummer';
 $_MODULE['<{dhldp}prestashop>update_address_fe66abce284ec8589e7d791185b5c442'] = 'Telefonnummer';
+$_MODULE['<{dhldp}prestashop>info_232b9c36344de349a43109254a0f3851'] = 'Hazte cliente de empresa de DHL';

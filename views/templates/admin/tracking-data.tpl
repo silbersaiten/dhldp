@@ -12,7 +12,7 @@
 <table>
     <tr>
         <td>
-            {$date|escape:'html':'UTF-8'}
+            {$date_upd|escape:'html':'UTF-8'}
         </td>
         <td>
             {$status|escape:'html':'UTF-8'}
