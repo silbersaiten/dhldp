@@ -1,4 +1,4 @@
-# DHL Deutschepost 3.2.9 — Opis modułu
+# Opis modułu
 
 ## Krótki opis
 
@@ -16,11 +16,15 @@ Rozwiązanie ogranicza ponowne wpisywanie danych w portalu przewoźnika. Nie zas
 - Deutsche Post INTERNETMARKE REST jako PDF lub PNG.
 - Mapowanie carrierów na produkty/participation.
 - Pojedyncze i wspierane zbiorcze etykiety DHL.
-- Tracking w zamówieniu i chroniony cron.
+- Preferencje przy wyborze przewoźnika dla dostaw na niemiecki adres domowy, w tym miejsce pozostawienia paczki, sąsiad lub dostępny dzień dostawy.
+- Śledzenie w zamówieniu i zaplanowane aktualizacje statusu po uzyskaniu dostępu aplikacji partnera do DHL Shipment Tracking – Unified.
 - Opcjonalny status/e-mail, cło produktu i dane eksportowe.
 - Formaty, wymiary i domyślne usługi DHL.
+- Ident-Check, podpis odbiorcy i wykluczenie doręczenia do sąsiada dla DHL Paket. DHL Europaket obsługuje również przesyłki ponadgabarytowe.
+- Postal Delivered Duty Paid (pDDP) dla DHL Paket International z Niemiec do Stanów Zjednoczonych i Portoryka.
 - Packstation/Postfiliale z opcjonalną mapą Google.
 - Wspierane zwroty DHL i integracja RMA.
+- Oddzielne formaty wydruku etykiety nadawczej i dołączonej krajowej etykiety zwrotnej, m.in. druk termiczny i A4.
 - Manifesty/listy, gdy pozwala produkt/API.
 - Świadoma konfiguracja i aktywacja multistore.
 - Lokalna dokumentacja w sześciu językach.
@@ -42,7 +46,7 @@ Moduł jest przeznaczony dla sklepów wysyłających zakontraktowanym DHL Paket 
 
 Sekcje **DHL settings**, **DHL DP settings**, **Information** i **DHL Manifest** porządkują konto, produkty/carriery, etykiety, usługi, zwroty, nadawcę, COD i INTERNETMARKE. Szybki start prowadzi do dokumentacji lokalnej, katalogu Silbersaiten i wsparcia.
 
-Ustawienia obsługują wszystkie sklepy, grupę lub jeden sklep oraz aktywację w kontekście. Część danych pozostaje globalna/wspólna: formaty i wersja PPL, pobrane produkty, cło produktu i tabele bez bezpośredniej kolumny sklepu. Manifest/Information wymagają jednego sklepu. Nie należy obiecywać pełnej fizycznej izolacji danych.
+Ustawienia obsługują wszystkie sklepy, grupę lub jeden sklep oraz aktywację w kontekście. Część danych pozostaje globalna/wspólna: formaty i wersja PPL, pobrane produkty, cło produktu i tabele bez bezpośredniej kolumny sklepu. Zakładkę **Informacje** można otworzyć dla wszystkich sklepów, grupy sklepów lub pojedynczego sklepu. Dla **DHL Manifest** wybierz pojedynczy sklep. Nie należy obiecywać pełnej fizycznej izolacji danych.
 
 ## Prywatność, usługi i zgodność
 

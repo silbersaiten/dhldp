@@ -2,7 +2,7 @@
 <module>
     <name>dhldp</name>
     <displayName>DHL Deutschepost</displayName>
-    <version>3.2.19</version>
+    <version>3.2.20</version>
     <description>DHL and Deutschepost shipment service</description>
     <author>Silbersaiten</author>
     <tab>shipping_logistics</tab>

@@ -1,4 +1,4 @@
-# DHL Deutschepost 3.2.9 — User guide
+# User guide
 
 ## Start here
 
@@ -20,6 +20,8 @@ The module does not create a DHL contract, activate products, calculate live che
 Ask the DHL contact responsible for your contract if an item is missing. The module cannot derive or activate contract numbers.
 
 ## First login to the DHL Business Customer Portal
+
+Open **Information → Become a DHL business customer** to reach [DHL business registration](https://www.dhl.de/kundewerden). For help with the module, **Contact us** opens the [silbersaiten contact form](https://www.silbersaiten.de/de/kontakt).
 
 1. Open the **Post & DHL Business Customer Portal** at <https://geschaeftskunden.dhl.de/>.
 2. Use the personal user name supplied for the contract and the initial password or password-reset link.
@@ -96,6 +98,14 @@ After an update, clear the PrestaShop and browser cache only if old templates, t
 
 Sandbox proves the module workflow, not the contents of your live contract. Always repeat one controlled test in Live mode before normal shipping.
 
+## Set up delivery preferences at checkout
+
+Map the carrier to an eligible product such as **DHL Paket**. In **DHL settings → Miscellaneous settings**, enable the checkout options for a drop-off location and neighbour, a preferred delivery day, or both. Set the number of calendar days until handover to DHL. Use `0` for same-day dispatch.
+
+Test with a German home address and a five-digit postcode. Below the selected carrier, buyers can specify either a drop-off location or a neighbour. An active visual age check hides these two choices. Pickup-point addresses are excluded. The order retains the selection for individual and bulk labels.
+
+The delivery days shown are those DHL offers for the postcode and planned handover date. Live lookup uses the partner application's checkout credentials (`DHLDP_CHECKOUT_APP_ID` and `DHLDP_CHECKOUT_APP_TOKEN`) on the server and the shop's EKP. Review an expired delivery date before creating the label.
+
 ## Create the first DHL label
 
 1. Create or select a test order whose carrier is mapped in **DHL settings**.
@@ -107,6 +117,13 @@ Sandbox proves the module workflow, not the contents of your live contract. Alwa
 7. Confirm that the tracking number appears on the order and that any configured order-status or email action occurred exactly once.
 
 If the recipient address arrives as one combined street line, split the house number into its dedicated field. This is a frequent reason for label rejection.
+
+## Delivery services, customs and return labels
+
+- **DHL Paket.** Select **No Neighbour Delivery** in the shipping dialog to exclude delivery to a neighbour. **Signed For By Recipient** requests a signature at delivery. For **Ident check**, enter the given name and surname in their respective fields as shown on the recipient’s ID.
+- **DHL Europaket (V54).** Select **Bulky Goods** for an eligible parcel and check the marking on the label.
+- **DHL Paket International (V53).** For shipments from Germany to the United States or Puerto Rico, you can select **Postal Delivered Duty Paid (pDDP)**. Enter the net weight per customs item and the total shipment weight including packaging.
+- **Returns and printing.** An enclosed domestic return label can use a different printer format from the outbound label, for example A4 for the return and thermal `910-300-400` for the outbound parcel. Check both PDFs. An online return generated later in the returns workflow uses the DHL Returns API. If DHL rejects an online return, check that the contract’s `receiverId` matches the lowercase three-letter country code used by the module (for example `deu`).
 
 ## Generate labels in bulk
 
@@ -165,11 +182,11 @@ If login fails, test the Portokasse login directly and use its password-reset fu
 
 The settings pages accept all-shops, shop-group and single-shop contexts and use normal PrestaShop configuration inheritance. Save broad defaults in all-shops context, group values only when truly shared, and credentials, senders and carrier mappings in each individual shop where they differ.
 
-Operational settings are generally read using the order's shop. However, the six custom module tables have no direct `id_shop`; product customs data and the Deutsche Post product list are shared, and the PPL version/page-format list is global. Manifest and Information controllers require a single-shop context when multishop is active. Test one label in every operational shop.
+Operational settings are generally read using the order's shop. However, the module tables have no direct `id_shop`; product customs data and the Deutsche Post product list are shared, and the PPL version/page-format list is global. **Information** is available across all shops, shop groups and individual shops. Select an individual shop for **DHL Manifest**. Test one label in every operational shop.
 
 ## Stored data, privacy and external services
 
-The module stores credentials and settings in PrestaShop configuration; label, package, order-consent, customs and INTERNETMARKE records in six `dhldp_*` tables; generated files in `pdfs`; optional logs in `logs`; and the Deutsche Post product list in `data/ppl.csv`.
+The module stores credentials and settings in PrestaShop configuration; label, package, order-consent, customs and INTERNETMARKE records in the module tables; generated files in `pdfs`; optional logs in `logs`; and the Deutsche Post product list in `data/ppl.csv`. The `dhldp_delivery_preference` table stores the drop-off location, neighbour and preferred day for the selected delivery address and carrier and links the choice to the order.
 
 Shipment creation can transmit sender and recipient names, addresses, contents, values, references, email and phone to DHL or Deutsche Post as required by the chosen service. Optional integrations are DHL Location Finder, Google Maps for the map view, `prestamodule.silberserver.de` for the PPL CSV update, shop email transport and an HP ePrint address when configured. The local documentation itself has no external runtime dependency.
 
@@ -178,12 +195,12 @@ Shipment creation can transmit sender and recipient names, addresses, contents, 
 - Current DHL shipper-country support is Germany only; API version is fixed to 2.1.
 - There is no live checkout-rate calculation, background queue or worker. Most API calls run in the web request.
 - Product/service availability and prices are controlled by external accounts and APIs.
-- Open the DHL tracking link in the order to see shipment progress. On installations with automatic tracking enabled, `cron_track.php` refreshes shipment statuses. Protect its URL with the module secure key.
+- Open the DHL tracking link in the order to see shipment progress. To refresh shipment statuses automatically, schedule `cron_track.php` with the module’s `secure_key` parameter. The cron process needs the application's **Shipment Tracking – Unified** key in its server environment (`DHLDP_UNIFIED_TRACKING_API_KEY`).
 - The old guide's Austrian sender workflow, separate Retoure Portal login and manual legacy tracking URL do not describe this version.
 
 Normal label creation requires no cache clearing. Clear cache after an update only when old assets or translations remain.
 
-Uninstall removes module tabs and custom hooks but deliberately does not delete the six tables, configuration values, labels, logs or product list. Back up and remove those items manually only when complete erasure is intended.
+Uninstall removes module tabs and custom hooks but deliberately does not delete the module tables, configuration values, labels, logs or product list. Back up and remove those items manually only when complete erasure is intended.
 
 ## Recommended first-production checklist
 

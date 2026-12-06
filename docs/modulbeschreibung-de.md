@@ -1,4 +1,4 @@
-# DHL Deutschepost 3.2.9 — Modulbeschreibung
+# Modulbeschreibung
 
 ## Kurzbeschreibung
 
@@ -16,12 +16,16 @@ Damit reduziert das Modul die doppelte Eingabe zwischen Shop und Versandportal. 
 - Deutsche Post INTERNETMARKE per REST, Ausgabe als PDF oder PNG.
 - Zuordnung von PrestaShop-Carriern zu DHL-/Deutsche-Post-Produkten.
 - Einzel- und unterstützte DHL-Bulklabel-Abläufe.
-- Speicherung von Sendungsnummern und geschützter Tracking-Cron.
+- Wunschzustellung bei geeigneten deutschen Hauszustellungen mit Ablageort, Nachbar oder verfügbarem Liefertag direkt unter dem gewählten Versanddienst.
+- Sendungsverfolgung in der Bestellung und automatische Statusaktualisierung per Cron bei freigeschaltetem Zugang zur DHL-API Shipment Tracking – Unified.
 - Optionale Statusänderung und Unterwegs-Mail.
 - Produkt-Zolltarifnummer und Ursprungsland sowie Exportdaten.
 - DHL-Zusatzservices, Format- und Paketdefaults.
+- DHL Paket mit Ident-Check, Empfängerunterschrift und Ausschluss der Nachbarschaftszustellung. Sperrgut ist auch für DHL Europaket verfügbar.
+- Postal Delivered Duty Paid (pDDP) für DHL Paket International aus Deutschland in die USA und nach Puerto Rico.
 - Packstation-/Postfilial-Unterstützung, optional mit Google Maps.
 - Unterstützte DHL-Retouren, beigelegte Retourenlabels und RMA-Anbindung.
+- Getrennte Druckformate für Versandlabel und beigelegtes nationales Retourenlabel, z. B. Thermo und A4.
 - Manifest- und Deutsche-Post-Versandlistenfunktionen, soweit Produkt/API dies zulassen.
 - Kontextabhängige Multishop-Konfiguration und Aktivierung.
 - Lokale Dokumentation in sechs Sprachen.
@@ -43,7 +47,7 @@ Das Modul eignet sich für Shops, die vertragliche DHL-Paket-Sendungen aus Deuts
 
 Die Bereiche **DHL settings**, **DHL DP settings**, **Information** und **DHL Manifest** trennen Konto, Produkte/Carrier, Labelverhalten, Zusatzservices, Retouren, Absender, Nachnahmedaten und INTERNETMARKE-Ausgabe. Der Schnellstart verlinkt lokale Dokumente, Modulkatalog, kostenpflichtigen Support und Support-E-Mail.
 
-Alle-Shop-, Gruppen- und Einzelshop-Kontexte sind in den Einstellungscontrollern vorgesehen; die Aktivierung kann kontextbezogen geändert werden. Manche Daten bleiben global oder geteilt: DP-Seitenformate und PPL-Version, heruntergeladene Produktliste, Produktzollangaben und Tabellen ohne direkte Shop-Spalte. Manifest/Information verlangen im Multishop einen Einzelshop. Deshalb ist keine vollständige physische Datenisolation pro Shop zugesichert.
+Alle-Shop-, Gruppen- und Einzelshop-Kontexte sind in den Einstellungscontrollern vorgesehen; die Aktivierung kann kontextbezogen geändert werden. Manche Daten bleiben global oder geteilt: DP-Seitenformate und PPL-Version, heruntergeladene Produktliste, Produktzollangaben und Tabellen ohne direkte Shop-Spalte. **Information** ist für alle Shops, Shopgruppen und einzelne Shops verfügbar. Wählen Sie für **DHL Manifest** einen einzelnen Shop. Deshalb ist keine vollständige physische Datenisolation pro Shop zugesichert.
 
 ## Datenschutz und externe Dienste
 

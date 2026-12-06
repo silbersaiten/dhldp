@@ -1,4 +1,4 @@
-# DHL Deutschepost 3.2.9 — Benutzerhandbuch
+# Benutzerhandbuch
 
 ## Hier beginnen
 
@@ -20,6 +20,8 @@ Das Modul schließt keinen DHL-Vertrag ab, schaltet keine Produkte frei, berechn
 Fehlt eine Angabe, wenden Sie sich an die für Ihren Vertrag zuständige DHL-Ansprechperson. Das Modul kann Vertragsnummern weder ermitteln noch freischalten.
 
 ## Erste Anmeldung im DHL-Geschäftskundenportal
+
+Über **Information → DHL Kunde werden** gelangen Sie zur [Geschäftskundenregistrierung von DHL](https://www.dhl.de/kundewerden). Bei Fragen zum Modul öffnet **Kontaktieren Sie uns** das [Kontaktformular von silbersaiten](https://www.silbersaiten.de/de/kontakt).
 
 1. Öffnen Sie das **Post & DHL Geschäftskundenportal** unter <https://geschaeftskunden.dhl.de/>.
 2. Melden Sie sich mit dem persönlichen Benutzernamen aus den Vertragsunterlagen und dem Initialpasswort beziehungsweise dem Link zum Zurücksetzen des Passworts an.
@@ -96,6 +98,14 @@ Leeren Sie nach dem Update den PrestaShop- und Browsercache nur dann, wenn weite
 
 Die Sandbox prüft den Modulablauf, nicht den Umfang Ihres Live-Vertrags. Erzeugen Sie vor dem Regelbetrieb zusätzlich ein kontrolliertes Testlabel im Live-Modus.
 
+## Wunschzustellung im Checkout einrichten
+
+Ordnen Sie den gewünschten Versanddienst einem passenden DHL-Produkt zu, z. B. **DHL Paket**. Aktivieren Sie unter **Weitere Einstellungen → DHL Wunschzustellung im Checkout** den Ablageort und Nachbarn, den Liefertag oder beides. Tragen Sie die Kalendertage bis zur Übergabe an DHL ein. Bei Versand am Bestelltag ist der Wert `0`.
+
+Testen Sie mit einer deutschen Hausadresse und fünfstelliger Postleitzahl. Unter dem ausgewählten Versanddienst kann der Käufer einen Ablageort oder einen Nachbarn angeben. Bei aktiver Alterssichtprüfung entfallen diese beiden Optionen. Für Packstationen und Postfilialen wird die Wunschzustellung ausgeblendet. Die Auswahl wird für Einzel- und Stapellabels übernommen.
+
+Für den Liefertag zeigt das Modul die von DHL für die Postleitzahl und den geplanten Übergabetag angebotenen Termine. Im Livebetrieb benötigt der Server die Checkout-Zugangsdaten der Partneranwendung (`DHLDP_CHECKOUT_APP_ID` und `DHLDP_CHECKOUT_APP_TOKEN`) und die EKP des Shops. Prüfen Sie einen inzwischen verstrichenen Wunschtag vor der Labelerstellung.
+
 ## Das erste DHL-Label erzeugen
 
 1. Erstellen oder öffnen Sie eine Testbestellung mit einem in **DHL Einstellungen** zugeordneten Versanddienst.
@@ -107,6 +117,13 @@ Die Sandbox prüft den Modulablauf, nicht den Umfang Ihres Live-Vertrags. Erzeug
 7. Prüfen Sie, ob die Sendungsnummer in der Bestellung steht und konfigurierte Status- oder E-Mail-Aktionen genau einmal ausgeführt wurden.
 
 Kommt die Empfängeranschrift als gemeinsame Straßenzeile an, trennen Sie die Hausnummer in das dafür vorgesehene Feld. Eine fehlende Trennung ist ein häufiger Ablehnungsgrund.
+
+## Zusatzservices, Zoll und Retourenlabels
+
+- **DHL Paket.** Wählen Sie im Versanddialog **Keine Nachbarschaftszustellung**, um die Ersatzzustellung beim Nachbarn auszuschließen. Wählen Sie **Unterschrift durch Empfänger**, wenn die Zustellung quittiert werden soll. Auf dem Label erscheint die Kennzeichnung „Empfängerunterschrift“. Bei **Ident-Check** tragen Sie Vor- und Nachnamen wie im Ausweisdokument in die getrennten Felder ein.
+- **DHL Europaket (V54).** Aktivieren Sie für eine entsprechende Sendung **Sperrgut** und prüfen Sie die Kennzeichnung auf dem Label.
+- **DHL Paket International (V53).** Für Sendungen aus Deutschland in die USA oder nach Puerto Rico können Sie **Postal Delivered Duty Paid (pDDP)** auswählen. Geben Sie je Zollposition das Nettogewicht und für die Sendung das Gesamtgewicht einschließlich Verpackung an.
+- **Retouren und Druck.** Für ein beigelegtes nationales Retourenlabel können Sie ein anderes Druckformat als für das Versandlabel wählen, etwa A4 für den Rückversand und Thermoformat `910-300-400` für den Hinversand. Prüfen Sie beide PDFs. Eine später im Retourenprozess erzeugte Online-Retoure verwendet die DHL-Retourenschnittstelle. Falls DHL die Online-Retoure ablehnt, vergleichen Sie die vertragliche `receiverId` mit dem vom Modul verwendeten dreistelligen Ländercode in Kleinbuchstaben (z. B. `deu`).
 
 ## Labels als Stapel erzeugen
 
@@ -165,11 +182,11 @@ Schlägt die Anmeldung fehl, testen Sie den Portokasse-Login direkt und verwende
 
 Die Einstellungsseiten unterstützen die Kontexte alle Shops, Shopgruppe und einzelner Shop sowie die normale PrestaShop-Vererbung. Speichern Sie allgemeine Defaults im Alle-Shops-Kontext, Gruppenwerte nur bei echter gemeinsamer Nutzung und abweichende Zugangsdaten, Absender und Versanddienstzuordnungen je Einzelshop.
 
-Operative Einstellungen werden im Allgemeinen mit dem Shop der Bestellung gelesen. Die sechs Modultabellen besitzen jedoch kein direktes `id_shop`; Produktzollangaben und Deutsche-Post-Produktliste werden geteilt, PPL-Version und Seitenformatliste sind global. Manifest- und Informationscontroller verlangen bei aktivem Multishop einen Einzelshop-Kontext. Erzeugen Sie in jedem produktiven Shop ein Testlabel.
+Operative Einstellungen werden im Allgemeinen mit dem Shop der Bestellung gelesen. Die Modultabellen besitzen jedoch kein direktes `id_shop`; Produktzollangaben und Deutsche-Post-Produktliste werden geteilt, PPL-Version und Seitenformatliste sind global. **Information** ist für alle Shops, Shopgruppen und einzelne Shops verfügbar. Wählen Sie für **DHL Manifest** einen einzelnen Shop. Erzeugen Sie in jedem produktiven Shop ein Testlabel.
 
 ## Gespeicherte Daten, Datenschutz und externe Dienste
 
-Das Modul speichert Zugangsdaten und Einstellungen in der PrestaShop-Konfiguration, Label-, Paket-, Zustimmungs-, Zoll- und INTERNETMARKE-Datensätze in sechs `dhldp_*`-Tabellen, erzeugte Dateien in `pdfs`, optionale Logs in `logs` und die Deutsche-Post-Produktliste in `data/ppl.csv`.
+Das Modul speichert Zugangsdaten und Einstellungen in der PrestaShop-Konfiguration, Label-, Paket-, Zustimmungs-, Zoll- und INTERNETMARKE-Datensätze in den Modultabellen, erzeugte Dateien in `pdfs`, optionale Logs in `logs` und die Deutsche-Post-Produktliste in `data/ppl.csv`. Die Tabelle `dhldp_delivery_preference` speichert Ablageort, Nachbar und Liefertag für die gewählte Lieferadresse und den Versanddienst und ordnet die Auswahl der Bestellung zu.
 
 Bei der Sendungserstellung können je nach Service Absender- und Empfängernamen, Anschriften, Inhalte, Werte, Referenzen, E-Mail und Telefon an DHL oder Deutsche Post übertragen werden. Optionale Integrationen sind DHL Location Finder, Google Maps für die Kartenansicht, `prestamodule.silberserver.de` für das PPL-CSV-Update, der Shop-Mailversand und eine konfigurierte HP-ePrint-Adresse. Die lokale Dokumentation selbst benötigt keine externen Ressourcen.
 
@@ -178,12 +195,12 @@ Bei der Sendungserstellung können je nach Service Absender- und Empfängernamen
 - Als DHL-Absenderland wird derzeit nur Deutschland unterstützt; die API-Version ist auf 2.1 festgelegt.
 - Es gibt keine Live-Tarifberechnung im Checkout und keinen Hintergrund-Worker. Die meisten API-Aufrufe laufen in der Webanfrage.
 - Produkt-/Serviceverfügbarkeit und Preise werden durch externe Konten und APIs bestimmt.
-- Öffnen Sie den DHL-Trackinglink im Auftrag, um den Sendungsstatus zu sehen. Bei aktivierter automatischer Sendungsverfolgung aktualisiert `cron_track.php` die gespeicherten Statusmeldungen. Schützen Sie die Cron-URL mit dem geheimen Modulschlüssel.
+- Öffnen Sie den DHL-Trackinglink im Auftrag, um den Sendungsstatus zu sehen. Für die automatische Statusaktualisierung planen Sie `cron_track.php` mit dem Modulparameter `secure_key` ein. Der Cron-Prozess benötigt den Anwendungsschlüssel für **Shipment Tracking – Unified** in der Serverumgebung (`DHLDP_UNIFIED_TRACKING_API_KEY`).
 - Der Österreich-Absenderablauf, die separate Retourenportal-Anmeldung und die manuelle alte Tracking-URL aus der früheren Anleitung gelten für diese Version nicht.
 
 Für normale Labelerstellung muss kein Cache geleert werden. Leeren Sie ihn nach Updates nur bei weiterhin sichtbaren alten Assets oder Übersetzungen.
 
-Die Deinstallation entfernt Modultabs und eigene Hooks, löscht aber absichtlich weder die sechs Tabellen noch Konfigurationswerte, Labels, Logs oder Produktliste. Sichern und löschen Sie diese Elemente nur dann manuell, wenn eine vollständige Entfernung beabsichtigt ist.
+Die Deinstallation entfernt Modultabs und eigene Hooks, löscht aber absichtlich weder die Modultabellen noch Konfigurationswerte, Labels, Logs oder Produktliste. Sichern und löschen Sie diese Elemente nur dann manuell, wenn eine vollständige Entfernung beabsichtigt ist.
 
 ## Checkliste vor dem Produktivstart
 

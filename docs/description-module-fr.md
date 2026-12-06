@@ -1,4 +1,4 @@
-# DHL Deutschepost 3.2.9 — Description du module
+# Description du module
 
 ## Description courte
 
@@ -16,11 +16,15 @@ Le module réduit la ressaisie dans le portail du transporteur. Il ne remplace p
 - Deutsche Post INTERNETMARKE REST en PDF ou PNG.
 - Association carrier–produit–participation.
 - Étiquettes DHL unitaires et lots compatibles.
-- Tracking dans la commande et cron protégé.
+- Préférences de livraison sous le transporteur sélectionné pour les livraisons à domicile en Allemagne, avec lieu de dépôt, voisin ou jour disponible.
+- Suivi dans la commande et actualisation programmée des statuts si l’application partenaire a accès à DHL Shipment Tracking – Unified.
 - Statut/e-mail optionnels, douane produit et export.
 - Formats, dimensions et services DHL par défaut.
+- Ident-Check, signature du destinataire et exclusion de la remise à un voisin pour DHL Paket. DHL Europaket prend également en charge les colis encombrants.
+- Postal Delivered Duty Paid (pDDP) pour DHL Paket International de l’Allemagne vers les États-Unis et Porto Rico.
 - Packstation/Postfiliale avec Google Maps facultatif.
 - Retours DHL et intégration RMA compatible.
+- Formats d’impression distincts pour l’étiquette d’expédition et l’étiquette de retour nationale jointe, notamment thermique et A4.
 - Manifestes/bordereaux lorsque produit/API le permettent.
 - Configuration/activation multiboutique contextuelle.
 - Documentation locale en six langues.
@@ -42,7 +46,7 @@ Le module convient aux boutiques expédiant sous contrat DHL Paket depuis l'Alle
 
 **DHL settings**, **DHL DP settings**, **Information** et **DHL Manifest** structurent compte, produits/carriers, étiquettes, services, retours, expéditeur, COD et INTERNETMARKE. Démarrage rapide relie documentation locale, catalogue Silbersaiten et support.
 
-Les réglages acceptent toutes les boutiques, un groupe ou une boutique; l'activation suit le contexte. Certaines données restent globales/partagées: formats/version PPL, produits téléchargés, douane produit et tables sans colonne boutique. Manifest/Information exigent une boutique. L'isolation physique complète par boutique n'est donc pas garantie.
+Les réglages acceptent toutes les boutiques, un groupe ou une boutique; l'activation suit le contexte. Certaines données restent globales/partagées: formats/version PPL, produits téléchargés, douane produit et tables sans colonne boutique. **Information** est accessible pour toutes les boutiques, un groupe ou une seule boutique. Sélectionnez une boutique pour **DHL Manifest**. L'isolation physique complète par boutique n'est donc pas garantie.
 
 ## Confidentialité, services et compatibilité
 

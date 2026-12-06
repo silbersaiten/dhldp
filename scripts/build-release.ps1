@@ -57,8 +57,15 @@ $required = @(
 )
 
 foreach ($relativePath in $required) {
-    if (-not (Test-Path -LiteralPath (Join-Path $moduleRoot $relativePath) -PathType Leaf)) {
+    $requiredFile = Join-Path $moduleRoot $relativePath
+    if (-not (Test-Path -LiteralPath $requiredFile -PathType Leaf)) {
         throw "Required release file is missing: $relativePath"
+    }
+    if ($relativePath.EndsWith('.html')) {
+        $page = Get-Content -LiteralPath $requiredFile -Raw -Encoding UTF8
+        if (-not $page.Contains("<h1>DHL Deutschepost $version ")) {
+            throw "Rebuild the documentation for module $version before packaging: $relativePath"
+        }
     }
 }
 

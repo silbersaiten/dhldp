@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>DHL Deutschepost 3.2.9 — Modulbeschreibung · DHL Deutschepost</title>
+  <title>DHL Deutschepost 3.2.20 — Modulbeschreibung</title>
   <link rel="stylesheet" href="documentation.css">
 </head>
 <body id="top">
@@ -12,8 +12,8 @@
   <header class="hero">
     <div class="hero__inner">
       <a class="brand-link" href="https://www.silbersaiten.de/" target="_blank" rel="noopener"><img src="silbersaiten-logo.jpg" width="179" height="41" alt="Silbersaiten"></a>
-      <p class="hero__module">DHL Deutschepost 3.2.9</p>
-      <h1>DHL Deutschepost 3.2.9 — Modulbeschreibung</h1>
+      <p class="hero__module">DHL Deutschepost 3.2.20</p>
+      <h1>DHL Deutschepost 3.2.20 — Modulbeschreibung</h1>
     </div><div class="hero__stripe" aria-hidden="true"></div>
   </header>
   <main id="content" class="page-shell">
@@ -39,14 +39,14 @@
 <p>DHL Deutschepost verknüpft ausgewählte PrestaShop-Versanddienste mit vertraglichen DHL- und Deutsche-Post-Produkten. Mitarbeiter bereiten Sendungsdaten direkt an der Bestellung vor, erzeugen und laden unterstützte Labels herunter und übernehmen die Sendungsnummer in den Bestellcarrier. Optional ändert das Modul den Bestellstatus oder sendet die enthaltene Unterwegs-Mail. Für DHL stehen Paketdefaults, Zusatzservices, Exportdaten und Retourenfunktionen bereit; der Deutsche-Post-Bereich steuert INTERNETMARKE-Produkte, PDF-/PNG-Ausgabe, Seitenposition, Manifest und Versandliste.</p>
 <p>Damit reduziert das Modul die doppelte Eingabe zwischen Shop und Versandportal. Es ersetzt weder den Versandvertrag noch berechnet es Live-Checkoutpreise oder schaltet nicht verfügbare Leistungen frei.</p>
 <h2 id="zentrale-funktionen">Zentrale Funktionen</h2>
-<ul><li>DHL Parcel Shipping API 2.1 für die aktuelle deutsche Absenderkonfiguration.</li><li>Deutsche Post INTERNETMARKE per REST, Ausgabe als PDF oder PNG.</li><li>Zuordnung von PrestaShop-Carriern zu DHL-/Deutsche-Post-Produkten.</li><li>Einzel- und unterstützte DHL-Bulklabel-Abläufe.</li><li>Speicherung von Sendungsnummern und geschützter Tracking-Cron.</li><li>Optionale Statusänderung und Unterwegs-Mail.</li><li>Produkt-Zolltarifnummer und Ursprungsland sowie Exportdaten.</li><li>DHL-Zusatzservices, Format- und Paketdefaults.</li><li>Packstation-/Postfilial-Unterstützung, optional mit Google Maps.</li><li>Unterstützte DHL-Retouren, beigelegte Retourenlabels und RMA-Anbindung.</li><li>Manifest- und Deutsche-Post-Versandlistenfunktionen, soweit Produkt/API dies zulassen.</li><li>Kontextabhängige Multishop-Konfiguration und Aktivierung.</li><li>Lokale Dokumentation in sechs Sprachen.</li></ul>
+<ul><li>DHL Parcel Shipping API 2.1 für die aktuelle deutsche Absenderkonfiguration.</li><li>Deutsche Post INTERNETMARKE per REST, Ausgabe als PDF oder PNG.</li><li>Zuordnung von PrestaShop-Carriern zu DHL-/Deutsche-Post-Produkten.</li><li>Einzel- und unterstützte DHL-Bulklabel-Abläufe.</li><li>Wunschzustellung bei geeigneten deutschen Hauszustellungen mit Ablageort, Nachbar oder verfügbarem Liefertag direkt unter dem gewählten Versanddienst.</li><li>Sendungsverfolgung in der Bestellung und automatische Statusaktualisierung per Cron bei freigeschaltetem Zugang zur DHL-API Shipment Tracking – Unified.</li><li>Optionale Statusänderung und Unterwegs-Mail.</li><li>Produkt-Zolltarifnummer und Ursprungsland sowie Exportdaten.</li><li>DHL-Zusatzservices, Format- und Paketdefaults.</li><li>DHL Paket mit Ident-Check, Empfängerunterschrift und Ausschluss der Nachbarschaftszustellung. Sperrgut ist auch für DHL Europaket verfügbar.</li><li>Postal Delivered Duty Paid (pDDP) für DHL Paket International aus Deutschland in die USA und nach Puerto Rico.</li><li>Packstation-/Postfilial-Unterstützung, optional mit Google Maps.</li><li>Unterstützte DHL-Retouren, beigelegte Retourenlabels und RMA-Anbindung.</li><li>Getrennte Druckformate für Versandlabel und beigelegtes nationales Retourenlabel, z. B. Thermo und A4.</li><li>Manifest- und Deutsche-Post-Versandlistenfunktionen, soweit Produkt/API dies zulassen.</li><li>Kontextabhängige Multishop-Konfiguration und Aktivierung.</li><li>Lokale Dokumentation in sechs Sprachen.</li></ul>
 <h2 id="einsatz-und-typischer-ablauf">Einsatz und typischer Ablauf</h2>
 <p>Das Modul eignet sich für Shops, die vertragliche DHL-Paket-Sendungen aus Deutschland abwickeln oder INTERNETMARKE-Produkte nutzen. Nach Auswahl des Shop-Kontexts werden Konto, Absender, Produkte und Carrier-Zuordnungen eingerichtet. In einer geeigneten Bestellung prüft das Lager Sendungs-, Paket-, Export- und Servicedaten, erzeugt das Label und kontrolliert es. Das Modul speichert Label-/Trackingdaten und führt nur die ausgewählten Status- und Mailaktionen aus. Manifest, Retoure und Tracking werden separat genutzt, wenn Vertrag und Produkt sie unterstützen.</p>
 <h2 id="vorteile-f-ur-shopbetreiber">Vorteile für Shopbetreiber</h2>
 <ul><li>Weniger erneute Eingabe von Bestell- und Adressdaten im Carrierportal.</li><li>Labelreferenzen und Sendungsnummern bleiben mit der Bestellung verbunden.</li><li>Kontrollierte Defaults für Produkte, Maße, Formate und Services.</li><li>DHL Paket und Deutsche Post in einer Moduloberfläche.</li><li>Explizite Optionen für Kontaktdateneinwilligung, Logs und Ausgabe.</li><li>Offline-Handbuch und Modulbeschreibung in sechs Sprachen.</li></ul>
 <h2 id="administration-und-multishop">Administration und Multishop</h2>
 <p>Die Bereiche <strong>DHL settings</strong>, <strong>DHL DP settings</strong>, <strong>Information</strong> und <strong>DHL Manifest</strong> trennen Konto, Produkte/Carrier, Labelverhalten, Zusatzservices, Retouren, Absender, Nachnahmedaten und INTERNETMARKE-Ausgabe. Der Schnellstart verlinkt lokale Dokumente, Modulkatalog, kostenpflichtigen Support und Support-E-Mail.</p>
-<p>Alle-Shop-, Gruppen- und Einzelshop-Kontexte sind in den Einstellungscontrollern vorgesehen; die Aktivierung kann kontextbezogen geändert werden. Manche Daten bleiben global oder geteilt: DP-Seitenformate und PPL-Version, heruntergeladene Produktliste, Produktzollangaben und Tabellen ohne direkte Shop-Spalte. Manifest/Information verlangen im Multishop einen Einzelshop. Deshalb ist keine vollständige physische Datenisolation pro Shop zugesichert.</p>
+<p>Alle-Shop-, Gruppen- und Einzelshop-Kontexte sind in den Einstellungscontrollern vorgesehen; die Aktivierung kann kontextbezogen geändert werden. Manche Daten bleiben global oder geteilt: DP-Seitenformate und PPL-Version, heruntergeladene Produktliste, Produktzollangaben und Tabellen ohne direkte Shop-Spalte. <strong>Information</strong> ist für alle Shops, Shopgruppen und einzelne Shops verfügbar. Wählen Sie für <strong>DHL Manifest</strong> einen einzelnen Shop. Deshalb ist keine vollständige physische Datenisolation pro Shop zugesichert.</p>
 <h2 id="datenschutz-und-externe-dienste">Datenschutz und externe Dienste</h2>
 <p>Sendungsanfragen können Namen, Adressen, Inhalt/Werte, Referenzen, E-Mail und Telefon an DHL oder Deutsche Post übertragen. Bei ausgeschalteter Einwilligungsoption werden E-Mail und Telefon standardmäßig an DHL gesendet. Der Händler verantwortet Rechtsgrundlage, Hinweise und Aufbewahrung. Gespeichert werden Konfiguration/Zugang, Label-, Paket-, Tracking-, RMA- und Zolldaten, Deutsche-Post-Produkte/Preise, Dateien und optionale Logs. Eine Deinstallation löscht diese Daten nicht automatisch.</p>
 <p>Zur Laufzeit können DHL-Versand-, Retouren-, Token-, Standort- und Trackingdienste, Deutsche Post INTERNETMARKE/Tracking, Silbersaiten für die PPL-CSV, optional Google Maps sowie Shop-Mail/HP ePrint kontaktiert werden. Die Dokumentation ist vollständig lokal.</p>
@@ -59,7 +59,7 @@
 <ol><li>DHL-Paket- und INTERNETMARKE-Labels direkt aus PrestaShop-Bestellungen erstellen.</li><li>PrestaShop-Carrier mit DHL/Deutsche Post, Tracking, Zoll und Retouren verbinden.</li><li>Vertragliche DHL- und Deutsche-Post-Versandabläufe im PrestaShop Back Office verwalten.</li></ol><a class="back-to-top" href="#top">Nach oben</a></article>
     </div>
   </main>
-  <footer class="footer"><div class="footer__inner"><p>Silbersaiten · DHL Deutschepost 3.2.9</p></div></footer>
+  <footer class="footer"><div class="footer__inner"><p>Silbersaiten · DHL Deutschepost 3.2.20</p></div></footer>
   <script src="documentation.js"></script>
 </body>
 </html>

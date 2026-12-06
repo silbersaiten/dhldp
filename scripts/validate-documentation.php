@@ -22,6 +22,11 @@ $expected = array(
     'description-module-fr.html' => 'fr',
 );
 $errors = array();
+$descriptor = simplexml_load_file($root . '/config.xml');
+if (!$descriptor || trim((string)$descriptor->version) === '') {
+    throw new RuntimeException('Missing module version in config.xml.');
+}
+$moduleStamp = 'DHL Deutschepost ' . trim((string)$descriptor->version);
 
 function addError(&$errors, $file, $message)
 {
@@ -36,9 +41,6 @@ foreach ($expected as $filename => $language) {
     }
 
     $source = file_get_contents($path);
-    if (strpos($source, 'DHL Deutschepost 3.2.9') === false) {
-        addError($errors, $filename, 'module version is missing or incorrect');
-    }
     if (preg_match('/(^|\n)#{1,6}\s|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\)/', $source)) {
         addError($errors, $filename, 'unprocessed Markdown syntax found');
     }
@@ -64,6 +66,14 @@ foreach ($expected as $filename => $language) {
     }
     if ($xpath->query('//h1')->length !== 1) {
         addError($errors, $filename, 'expected exactly one h1');
+    }
+
+    $heading = trim($xpath->evaluate('string(//h1)'));
+    if (strpos($heading, $moduleStamp . ' — ') !== 0
+        || $xpath->evaluate('string(//title)') !== $heading
+        || $xpath->evaluate('string(//header//p[@class="hero__module"])') !== $moduleStamp
+        || $xpath->evaluate('string(//footer//p)') !== 'Silbersaiten · ' . $moduleStamp) {
+        addError($errors, $filename, 'title, heading, banner or footer has the wrong module version');
     }
 
     $ids = array();

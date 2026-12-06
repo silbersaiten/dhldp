@@ -1,4 +1,4 @@
-# DHL Deutschepost 3.2.9 — Manual de usuario
+# Manual de usuario
 
 ## Empiece aquí
 
@@ -20,6 +20,8 @@ El módulo no contrata servicios con DHL, no activa productos, no calcula tarifa
 Si falta algún dato, solicítelo al contacto responsable del contrato. El módulo no puede averiguar ni activar números contractuales.
 
 ## Primer acceso al portal de DHL
+
+En **Información** encontrará el enlace de [alta como cliente de empresa de DHL](https://www.dhl.de/kundewerden). Para consultas sobre el módulo, el enlace de contacto del menú abre el [formulario de silbersaiten](https://www.silbersaiten.de/de/kontakt).
 
 1. Abra el **Post & DHL Business Customer Portal (GKP)** en <https://geschaeftskunden.dhl.de/>.
 2. Use el usuario personal recibido con el contrato y la contraseña inicial o el enlace de restablecimiento.
@@ -94,6 +96,14 @@ Vacíe la caché de PrestaShop y del navegador solo si después de actualizar to
 
 Sandbox valida el flujo del módulo, no el contenido del contrato Live. Realice además una prueba controlada en Live.
 
+## Configurar las preferencias de entrega en el checkout
+
+Asocie el transportista a un producto compatible, como **DHL Paket**. En los ajustes de DHL, active la elección de lugar de depósito y vecino, de día de entrega o de ambas opciones. Indique los días naturales hasta la entrega del paquete a DHL. Use `0` si se expide el mismo día.
+
+Pruebe con un domicilio en Alemania y un código postal de cinco cifras. Debajo del transportista, el comprador puede indicar un lugar de depósito o un vecino. La verificación visual de edad desactiva esas dos opciones. Las preferencias se ocultan para puntos de recogida. El pedido conserva la selección para etiquetas individuales y por lotes.
+
+DHL ofrece los días disponibles según el código postal y la fecha prevista de expedición. En producción, la consulta requiere el EKP de la tienda y las credenciales de la aplicación asociada en el servidor (`DHLDP_CHECKOUT_APP_ID` y `DHLDP_CHECKOUT_APP_TOKEN`). Revise los días de entrega vencidos antes de generar la etiqueta.
+
 ## Crear la primera etiqueta DHL
 
 1. Abra un pedido de prueba cuyo transportista esté asignado a DHL.
@@ -105,6 +115,13 @@ Sandbox valida el flujo del módulo, no el contenido del contrato Live. Realice 
 7. Confirme que el seguimiento se guardó y que el estado o correo configurado se ejecutó una sola vez.
 
 Separe siempre el número de la calle en su campo específico. Una dirección combinada es una causa frecuente de rechazo.
+
+## Servicios de entrega, aduanas y etiquetas de devolución
+
+- **DHL Paket.** En el pedido puede excluir la entrega a vecinos o solicitar la firma en la entrega (**Empfängerunterschrift**). Para **Ident-Check**, introduzca el nombre y los apellidos en campos separados tal como aparecen en el documento de identidad.
+- **DHL Europaket (V54).** Para un bulto voluminoso que cumpla los requisitos, seleccione **Sperrgut** y compruebe la marca en la etiqueta.
+- **DHL Paket International (V53).** Para envíos de Alemania a Estados Unidos o Puerto Rico puede seleccionar **Postal Delivered Duty Paid (pDDP)**. Introduzca el peso neto de cada artículo de aduana y el peso total del envío con embalaje.
+- **Devoluciones e impresión.** Puede imprimir la etiqueta de devolución nacional incluida en A4 y la de ida en formato térmico `910-300-400`. Compruebe ambos PDF. Si genera la devolución más tarde desde la gestión de devoluciones, el módulo utiliza la API de devoluciones de DHL. Si DHL rechaza la devolución en línea, compruebe si la `receiverId` del contrato coincide con el código de país de tres letras en minúsculas que utiliza el módulo (p. ej., `deu`).
 
 ## Etiquetas por lotes
 
@@ -156,15 +173,15 @@ Si falla el acceso, pruebe directamente Portokasse y restablezca allí la contra
 
 Las páginas admiten los contextos todas las tiendas, grupo y tienda individual, con la herencia normal de PrestaShop. Guarde valores generales en todas las tiendas y credenciales, remitentes y asignaciones diferentes en cada tienda concreta.
 
-Los ajustes operativos suelen leerse para la tienda del pedido. Sin embargo, las seis tablas del módulo no tienen `id_shop` directo; aduanas de producto y lista Deutsche Post se comparten, y versión PPL/formatos son globales. Manifest e Information exigen contexto de tienda individual. Pruebe una etiqueta en cada tienda operativa.
+Los ajustes operativos suelen leerse para la tienda del pedido. Sin embargo, las tablas del módulo no tienen `id_shop` directo; aduanas de producto y lista Deutsche Post se comparten, y versión PPL/formatos son globales. **Información** está disponible para todas las tiendas, para un grupo y para una tienda individual. Seleccione una tienda individual para **DHL Manifest**. Pruebe una etiqueta en cada tienda operativa.
 
 ## Datos, privacidad, servicios y límites
 
-Las credenciales y opciones se guardan en configuración de PrestaShop; etiquetas, paquetes, consentimientos, aduanas e INTERNETMARKE en seis tablas `dhldp_*`; archivos en `pdfs`; logs opcionales en `logs`; y productos Deutsche Post en `data/ppl.csv`.
+Las credenciales y opciones se guardan en configuración de PrestaShop; etiquetas, paquetes, consentimientos, aduanas e INTERNETMARKE en las tablas del módulo; archivos en `pdfs`; logs opcionales en `logs`; y productos Deutsche Post en `data/ppl.csv`. La tabla `dhldp_delivery_preference` guarda el lugar de depósito, el vecino y el día para la dirección y el transportista seleccionados y vincula la elección con el pedido.
 
 Según el servicio, se pueden transmitir a DHL o Deutsche Post nombres, direcciones, contenido, valores, referencias, email y teléfono. Integraciones opcionales: DHL Location Finder, Google Maps, `prestamodule.silberserver.de` para PPL, correo de la tienda y HP ePrint. La documentación local no necesita recursos externos.
 
-El remitente DHL actual solo puede estar en Alemania, la API está fijada en 2.1 y no hay tarifas de checkout ni worker en segundo plano. `cron_track.php` actualiza el seguimiento con la clave secreta; proteja la URL. El flujo antiguo de remitente austríaco, el login separado de Retoure Portal y la URL manual de tracking no corresponden a esta versión.
+El remitente DHL actual solo puede estar en Alemania, la API está fijada en 2.1 y no hay tarifas de checkout ni worker en segundo plano. Para actualizar el seguimiento, programe `cron_track.php` con el parámetro `secure_key` del módulo. El proceso cron necesita la clave de la aplicación para **Shipment Tracking – Unified** en la variable de entorno del servidor `DHLDP_UNIFIED_TRACKING_API_KEY`. El flujo antiguo de remitente austríaco, el login separado de Retoure Portal y la URL manual de tracking no corresponden a esta versión.
 
 La desinstalación quita pestañas y hooks, pero conserva tablas, configuración, etiquetas, logs y lista de productos. Elimínelos manualmente solo si desea un borrado completo y después de una copia de seguridad.
 

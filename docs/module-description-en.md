@@ -1,4 +1,4 @@
-# DHL Deutschepost 3.2.9 — Module description
+# Module description
 
 ## Short description
 
@@ -16,13 +16,17 @@ The module addresses the repetitive work between an order and the carrier portal
 - Deutsche Post INTERNETMARKE REST label creation in PDF or PNG.
 - Mapping between PrestaShop carriers and DHL/Deutsche Post products.
 - Single-order and supported bulk DHL label workflows.
-- Tracking-number storage and a secure cron entry point for tracking refresh.
+- Delivery preferences below the selected carrier for eligible German home deliveries, including a drop-off location, neighbour or available delivery day.
+- Tracking in the order and scheduled status updates when the partner application has access to DHL Shipment Tracking – Unified.
 - Optional order-status update and transit email after label creation.
 - Product customs tariff number and country-of-origin fields.
 - Export-document data and selectable DHL label formats.
 - Supported DHL additional services and defaults, including age check, routing and sustainability options.
+- Ident-Check, recipient signature and exclusion of neighbour delivery for DHL Paket. Bulky goods are also supported for DHL Europaket.
+- Postal Delivered Duty Paid (pDDP) for DHL Paket International from Germany to the United States and Puerto Rico.
 - Packstation and Postfiliale address assistance, with an optional Google map.
 - DHL return labels, enclosed returns and integration with supported PrestaShop RMA flows.
+- Separate printer formats for the outbound label and enclosed domestic return label, including thermal stock and A4.
 - DHL manifests and Deutsche Post manifest/shipping-list options where the API/product permits.
 - Context-aware configuration and activation controls for multishop.
 - Local documentation in six languages, available without an internet connection.
@@ -55,7 +59,7 @@ Configuration is divided into **DHL settings**, **DHL DP settings**, **Informati
 
 ## Multishop
 
-The settings controllers accept all-shop, group and individual-shop contexts, and the module can be enabled or disabled for the selected context. Operational reads frequently use the order's shop ID. Some resources remain global or shared: Deutsche Post page formats and PPL version, downloaded products, product customs, and custom tables without a direct shop column. Manifest and Information screens require a single shop when multishop is active. Merchants should verify every shop separately and avoid describing the module as fully data-isolated per shop.
+The settings controllers accept all-shop, group and individual-shop contexts, and the module can be enabled or disabled for the selected context. Operational reads frequently use the order's shop ID. Some resources remain global or shared: Deutsche Post page formats and PPL version, downloaded products, product customs, and custom tables without a direct shop column. **Information** is available across all shops, shop groups and individual shops. Select an individual shop for **DHL Manifest**. Merchants should verify every shop separately and avoid describing the module as fully data-isolated per shop.
 
 ## Privacy and stored data
 

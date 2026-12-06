@@ -1,4 +1,4 @@
-# DHL Deutschepost 3.2.9 — Descripción del módulo
+# Descripción del módulo
 
 ## Descripción breve
 
@@ -16,11 +16,15 @@ El módulo reduce la introducción repetida de datos entre tienda y portal del t
 - Deutsche Post INTERNETMARKE REST en PDF o PNG.
 - Asociación de carriers con productos/participaciones.
 - Etiquetas DHL individuales y operaciones masivas compatibles.
-- Tracking en el pedido y cron protegido para actualización.
+- Preferencias de entrega debajo del transportista seleccionado para domicilios en Alemania, con elección de lugar de depósito, vecino o día disponible.
+- Seguimiento en el pedido y actualizaciones programadas cuando la aplicación asociada dispone de acceso a DHL Shipment Tracking – Unified.
 - Estado/correo opcionales, aduanas por producto y exportación.
 - Formatos, dimensiones y servicios DHL predeterminados.
+- Ident-Check, firma del destinatario y exclusión de entrega a vecinos con DHL Paket. DHL Europaket también admite bultos voluminosos.
+- Postal Delivered Duty Paid (pDDP) con DHL Paket International desde Alemania a Estados Unidos y Puerto Rico.
 - Packstation/Postfiliale con mapa Google opcional.
 - Etiquetas de devolución y flujo RMA compatible.
+- Formatos de impresión independientes para la etiqueta de ida y la de devolución nacional incluida, como térmico y A4.
 - Manifiestos y listas cuando producto/API lo permiten.
 - Configuración y activación consciente del contexto multitienda.
 - Documentación local en seis idiomas.
@@ -42,7 +46,7 @@ Es apropiado para tiendas que expiden DHL Paket contratado desde Alemania o usan
 
 Los apartados **DHL settings**, **DHL DP settings**, **Information** y **DHL Manifest** organizan cuenta, productos/carriers, etiquetas, adicionales, devoluciones, remitente, COD e INTERNETMARKE. Inicio rápido enlaza documentación local, catálogo Silbersaiten, soporte de pago y email.
 
-Los ajustes aceptan todas las tiendas, grupo o tienda individual y la activación sigue el contexto. Algunos recursos son globales/compartidos: formatos y versión PPL, productos descargados, aduanas por producto y tablas sin columna directa de tienda. Manifest/Information requieren una tienda. Por ello no se promete aislamiento físico completo por tienda.
+Los ajustes aceptan todas las tiendas, grupo o tienda individual y la activación sigue el contexto. Algunos recursos son globales/compartidos: formatos y versión PPL, productos descargados, aduanas por producto y tablas sin columna directa de tienda. **Información** está disponible para todas las tiendas, para un grupo y para una tienda individual. Seleccione una tienda individual para **DHL Manifest**. Por ello no se promete aislamiento físico completo por tienda.
 
 ## Privacidad, servicios y compatibilidad
 

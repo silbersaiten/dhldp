@@ -1,4 +1,4 @@
-# DHL Deutschepost 3.2.9 — Descrizione del modulo
+# Descrizione del modulo
 
 ## Descrizione breve
 
@@ -16,11 +16,15 @@ Riduce il reinserimento di dati nel portale del vettore. Non sostituisce il cont
 - Deutsche Post INTERNETMARKE REST in PDF o PNG.
 - Associazione carrier–prodotto–participation.
 - Etichette DHL singole e operazioni massive supportate.
-- Tracking nell'ordine e cron protetto.
+- Preferenze di consegna sotto il corriere scelto per le consegne a domicilio in Germania, con luogo di deposito, vicino o giorno disponibile.
+- Tracciamento nell’ordine e aggiornamenti programmati degli stati quando l’applicazione partner dispone dell’accesso a DHL Shipment Tracking – Unified.
 - Stato/e-mail opzionali, dogana prodotto ed export.
 - Formati, dimensioni e servizi DHL predefiniti.
+- Ident-Check, firma del destinatario ed esclusione della consegna al vicino per DHL Paket. DHL Europaket supporta anche i colli ingombranti.
+- Postal Delivered Duty Paid (pDDP) per DHL Paket International dalla Germania verso gli Stati Uniti e Porto Rico.
 - Packstation/Postfiliale con Google Maps opzionale.
 - Resi DHL e integrazione RMA supportata.
+- Formati di stampa distinti per l’etichetta di andata e quella di reso nazionale inclusa, ad esempio termico e A4.
 - Manifesti/distinte quando consentiti da prodotto/API.
 - Configurazione e attivazione multishop contestuale.
 - Documentazione locale in sei lingue.
@@ -42,7 +46,7 @@ Riduce il reinserimento di dati nel portale del vettore. Non sostituisce il cont
 
 **DHL settings**, **DHL DP settings**, **Information** e **DHL Manifest** organizzano account, prodotti/carrier, etichette, servizi, resi, mittente, COD e INTERNETMARKE. Avvio rapido collega documenti locali, catalogo Silbersaiten e supporto.
 
-Le impostazioni accettano tutti i negozi, un gruppo o un singolo negozio e l'attivazione segue il contesto. Alcuni dati restano globali/condivisi: formati/versione PPL, prodotti scaricati, dogana prodotto e tabelle senza colonna negozio. Manifest/Information richiedono un negozio. Non è quindi garantito un isolamento fisico completo per negozio.
+Le impostazioni accettano tutti i negozi, un gruppo o un singolo negozio e l'attivazione segue il contesto. Alcuni dati restano globali/condivisi: formati/versione PPL, prodotti scaricati, dogana prodotto e tabelle senza colonna negozio. **Informazioni** è disponibile per tutti i negozi, per un gruppo e per un singolo negozio. Seleziona un singolo negozio per **DHL Manifest**. Non è quindi garantito un isolamento fisico completo per negozio.
 
 ## Privacy, servizi e compatibilità
 

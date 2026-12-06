@@ -7,7 +7,11 @@
 
 $moduleRoot = dirname(__DIR__);
 $docsDir = $moduleRoot . DIRECTORY_SEPARATOR . 'docs';
-$version = '3.2.9';
+$moduleSource = file_get_contents($moduleRoot . '/dhldp.php');
+if (!preg_match('/^\s*\$this->version\s*=\s*\'([^\']+)\';/m', $moduleSource, $match)) {
+    throw new RuntimeException('Cannot determine the module version from dhldp.php.');
+}
+$version = $match[1];
 $moduleName = 'DHL Deutschepost';
 
 $documents = array(
@@ -110,6 +114,12 @@ function renderInline($value)
 function slugify($value, $fallback)
 {
     $value = stripInlineMarkdown($value);
+    // Preserve published section links across differences in Windows and Linux iconv.
+    $value = strtr($value, array(
+        'à' => '-a', 'ä' => '-a', 'è' => '-e', 'é' => '-e', 'í' => '-i',
+        'ó' => '-o', 'ô' => '-o', 'ö' => '-o', 'ü' => '-u', 'ć' => '-c',
+        'ś' => '-s', 'ź' => '-z', 'ą' => 'a', 'ł' => 'l', 'ż' => 'z',
+    ));
     $ascii = function_exists('iconv') ? iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $value) : $value;
     if ($ascii === false) {
         $ascii = $value;
@@ -261,6 +271,7 @@ foreach ($documents as $lang => $labels) {
         }
 
         $parsed = renderMarkdown(file_get_contents($source));
+        $title = $moduleName . ' ' . $version . ' — ' . $parsed['title'];
         $guideCurrent = $type === 'guide' ? ' aria-current="page"' : '';
         $descriptionCurrent = $type === 'description' ? ' aria-current="page"' : '';
         $html = '<!doctype html>' . "\n"
@@ -269,7 +280,7 @@ foreach ($documents as $lang => $labels) {
             . '  <meta charset="utf-8">' . "\n"
             . '  <meta name="viewport" content="width=device-width, initial-scale=1">' . "\n"
             . '  <meta name="robots" content="noindex, nofollow">' . "\n"
-            . '  <title>' . escapeHtml($parsed['title'] . ' · ' . $moduleName) . '</title>' . "\n"
+            . '  <title>' . escapeHtml($title) . '</title>' . "\n"
             . '  <link rel="stylesheet" href="documentation.css">' . "\n"
             . '</head>' . "\n"
             . '<body id="top">' . "\n"
@@ -278,7 +289,7 @@ foreach ($documents as $lang => $labels) {
             . '    <div class="hero__inner">' . "\n"
             . '      <a class="brand-link" href="https://www.silbersaiten.de/" target="_blank" rel="noopener"><img src="silbersaiten-logo.jpg" width="179" height="41" alt="Silbersaiten"></a>' . "\n"
             . '      <p class="hero__module">' . escapeHtml($moduleName . ' ' . $version) . '</p>' . "\n"
-            . '      <h1>' . escapeHtml($parsed['title']) . '</h1>' . "\n"
+            . '      <h1>' . escapeHtml($title) . '</h1>' . "\n"
             . '    </div><div class="hero__stripe" aria-hidden="true"></div>' . "\n"
             . '  </header>' . "\n"
             . '  <main id="content" class="page-shell">' . "\n"

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>DHL Deutschepost 3.2.9 — Manual de usuario · DHL Deutschepost</title>
+  <title>DHL Deutschepost 3.2.20 — Manual de usuario</title>
   <link rel="stylesheet" href="documentation.css">
 </head>
 <body id="top">
@@ -12,8 +12,8 @@
   <header class="hero">
     <div class="hero__inner">
       <a class="brand-link" href="https://www.silbersaiten.de/" target="_blank" rel="noopener"><img src="silbersaiten-logo.jpg" width="179" height="41" alt="Silbersaiten"></a>
-      <p class="hero__module">DHL Deutschepost 3.2.9</p>
-      <h1>DHL Deutschepost 3.2.9 — Manual de usuario</h1>
+      <p class="hero__module">DHL Deutschepost 3.2.20</p>
+      <h1>DHL Deutschepost 3.2.20 — Manual de usuario</h1>
     </div><div class="hero__stripe" aria-hidden="true"></div>
   </header>
   <main id="content" class="page-shell">
@@ -32,7 +32,9 @@
 <li class="toc-level-3"><a href="#instalaci-on-nueva">Instalación nueva</a></li>
 <li class="toc-level-3"><a href="#actualizar-conservando-la-configuraci-on">Actualizar conservando la configuración</a></li>
 <li class="toc-level-2"><a href="#primera-conexi-on-con-dhl">Primera conexión con DHL</a></li>
+<li class="toc-level-2"><a href="#configurar-las-preferencias-de-entrega-en-el-checkout">Configurar las preferencias de entrega en el checkout</a></li>
 <li class="toc-level-2"><a href="#crear-la-primera-etiqueta-dhl">Crear la primera etiqueta DHL</a></li>
+<li class="toc-level-2"><a href="#servicios-de-entrega-aduanas-y-etiquetas-de-devoluci-on">Servicios de entrega, aduanas y etiquetas de devolución</a></li>
 <li class="toc-level-2"><a href="#etiquetas-por-lotes">Etiquetas por lotes</a></li>
 <li class="toc-level-2"><a href="#problemas-habituales-de-la-primera-etiqueta">Problemas habituales de la primera etiqueta</a></li>
 <li class="toc-level-2"><a href="#decisiones-de-configuraci-on-importantes">Decisiones de configuración importantes</a></li>
@@ -47,6 +49,7 @@
 <div class="table-wrap"><table><thead><tr><th scope="col">Dato</th><th scope="col">Dónde se obtiene</th><th scope="col">Para qué sirve</th></tr></thead><tbody><tr><td>Contrato de cliente comercial DHL</td><td>Su contacto comercial de DHL</td><td>Envíos DHL Paket reales</td></tr><tr><td>Usuario y contraseña de GKP</td><td>Post &amp; DHL Business Customer Portal</td><td>Autenticación en modo Live</td></tr><tr><td>EKP</td><td>Datos contractuales de GKP o documentación del contrato</td><td>Identificación de la cuenta</td></tr><tr><td>Números de facturación (*Abrechnungsnummern*)</td><td>Posiciones del contrato en GKP</td><td>Producto/procedimiento y participación</td></tr><tr><td>Activación de DHL Retoure</td><td>Contrato de DHL</td><td>Etiquetas de devolución, si se necesitan</td></tr><tr><td>Cuenta Portokasse</td><td>Deutsche Post</td><td>INTERNETMARKE, si se utiliza</td></tr></tbody></table></div>
 <p>Si falta algún dato, solicítelo al contacto responsable del contrato. El módulo no puede averiguar ni activar números contractuales.</p>
 <h2 id="primer-acceso-al-portal-de-dhl">Primer acceso al portal de DHL</h2>
+<p>En <strong>Información</strong> encontrará el enlace de <a href="https://www.dhl.de/kundewerden" target="_blank" rel="noopener">alta como cliente de empresa de DHL</a>. Para consultas sobre el módulo, el enlace de contacto del menú abre el <a href="https://www.silbersaiten.de/de/kontakt" target="_blank" rel="noopener">formulario de silbersaiten</a>.</p>
 <ol><li>Abra el <strong>Post &amp; DHL Business Customer Portal (GKP)</strong> en &lt;https://geschaeftskunden.dhl.de/&gt;.</li><li>Use el usuario personal recibido con el contrato y la contraseña inicial o el enlace de restablecimiento.</li><li>Complete la activación o el cambio de contraseña que solicite el portal.</li><li>Si no recibió los datos, utilice <strong>Forgot password/Passwort vergessen</strong> o contacte con el administrador de la cuenta o con DHL. El acceso inicial suele enviarse después de tramitar el alta como cliente comercial.</li><li>Para una integración API en producción, DHL recomienda un <strong>usuario de sistema para clientes comerciales</strong>. Créelo o solicítelo cuando un administrador personal ya pueda entrar en GKP.</li></ol>
 <p>El usuario de sistema sirve para la API y no puede iniciar sesión en la interfaz web de GKP. Conserve al menos un usuario administrador personal. No introduzca un client ID o client secret de DHL Developer Portal: el módulo no dispone de esos campos y autentica las peticiones Live con las credenciales GKP configuradas.</p>
 <h2 id="d-onde-encontrar-ekp-producto-y-participaci-on">Dónde encontrar EKP, producto y participación</h2>
@@ -70,9 +73,15 @@
 <h2 id="primera-conexi-on-con-dhl">Primera conexión con DHL</h2>
 <ol><li>Abra <strong>DHL settings</strong>.</li><li>Use <strong>Sandbox</strong> para aprender el proceso sin el contrato real; el módulo incorpora las credenciales de sandbox necesarias. Seleccione <strong>Live</strong> solo para producción.</li><li>En Live, introduzca el usuario GKP/API, su contraseña y el EKP de diez caracteres. Al guardar se comprueba la cuenta. Los asteriscos mostrados después solo indican que hay una contraseña almacenada.</li><li>En <strong>DHL Products</strong>, añada cada producto contratado: seleccione el producto por los dos caracteres centrales de la Abrechnungsnummer e introduzca los dos últimos como Participation.</li><li>En <strong>Carriers</strong>, asigne cada transportista de PrestaShop a la combinación correcta. Las acciones DHL solo aparecen en pedidos con un transportista asignado.</li><li>Introduzca el remitente separando calle y número. También puede usar una referencia de remitente GKP y copiarla exactamente.</li><li>Seleccione el formato de etiqueta adecuado. Para la primera prueba, deje desactivados el cambio automático de estado, la aceptación de avisos, las devoluciones inmediatas y los servicios adicionales.</li><li>Guarde y cree una etiqueta para un pedido de prueba.</li></ol>
 <p>Sandbox valida el flujo del módulo, no el contenido del contrato Live. Realice además una prueba controlada en Live.</p>
+<h2 id="configurar-las-preferencias-de-entrega-en-el-checkout">Configurar las preferencias de entrega en el checkout</h2>
+<p>Asocie el transportista a un producto compatible, como <strong>DHL Paket</strong>. En los ajustes de DHL, active la elección de lugar de depósito y vecino, de día de entrega o de ambas opciones. Indique los días naturales hasta la entrega del paquete a DHL. Use <code>0</code> si se expide el mismo día.</p>
+<p>Pruebe con un domicilio en Alemania y un código postal de cinco cifras. Debajo del transportista, el comprador puede indicar un lugar de depósito o un vecino. La verificación visual de edad desactiva esas dos opciones. Las preferencias se ocultan para puntos de recogida. El pedido conserva la selección para etiquetas individuales y por lotes.</p>
+<p>DHL ofrece los días disponibles según el código postal y la fecha prevista de expedición. En producción, la consulta requiere el EKP de la tienda y las credenciales de la aplicación asociada en el servidor (<code>DHLDP_CHECKOUT_APP_ID</code> y <code>DHLDP_CHECKOUT_APP_TOKEN</code>). Revise los días de entrega vencidos antes de generar la etiqueta.</p>
 <h2 id="crear-la-primera-etiqueta-dhl">Crear la primera etiqueta DHL</h2>
 <ol><li>Abra un pedido de prueba cuyo transportista esté asignado a DHL.</li><li>En el área DHL del pedido, elija <strong>Generate label</strong>.</li><li>Revise calle y número del destinatario, código postal, país, peso y dimensiones. Use <strong>Update delivery address</strong> para corregir la dirección antes de reintentar.</li><li>Para exportación, revise descripción, valor, país de origen y código arancelario de cada posición.</li><li>Seleccione solo servicios admitidos por producto y contrato y envíe la solicitud.</li><li>Abra el PDF y compruebe remitente, destinatario, producto, formato y número de envío.</li><li>Confirme que el seguimiento se guardó y que el estado o correo configurado se ejecutó una sola vez.</li></ol>
 <p>Separe siempre el número de la calle en su campo específico. Una dirección combinada es una causa frecuente de rechazo.</p>
+<h2 id="servicios-de-entrega-aduanas-y-etiquetas-de-devoluci-on">Servicios de entrega, aduanas y etiquetas de devolución</h2>
+<ul><li><strong>DHL Paket.</strong> En el pedido puede excluir la entrega a vecinos o solicitar la firma en la entrega (<strong>Empfängerunterschrift</strong>). Para <strong>Ident-Check</strong>, introduzca el nombre y los apellidos en campos separados tal como aparecen en el documento de identidad.</li><li><strong>DHL Europaket (V54).</strong> Para un bulto voluminoso que cumpla los requisitos, seleccione <strong>Sperrgut</strong> y compruebe la marca en la etiqueta.</li><li><strong>DHL Paket International (V53).</strong> Para envíos de Alemania a Estados Unidos o Puerto Rico puede seleccionar <strong>Postal Delivered Duty Paid (pDDP)</strong>. Introduzca el peso neto de cada artículo de aduana y el peso total del envío con embalaje.</li><li><strong>Devoluciones e impresión.</strong> Puede imprimir la etiqueta de devolución nacional incluida en A4 y la de ida en formato térmico <code>910-300-400</code>. Compruebe ambos PDF. Si genera la devolución más tarde desde la gestión de devoluciones, el módulo utiliza la API de devoluciones de DHL. Si DHL rechaza la devolución en línea, compruebe si la <code>receiverId</code> del contrato coincide con el código de país de tres letras en minúsculas que utiliza el módulo (p. ej., <code>deu</code>).</li></ul>
 <h2 id="etiquetas-por-lotes">Etiquetas por lotes</h2>
 <ol><li>Abra la lista de pedidos de PrestaShop y seleccione pedidos con transportistas DHL válidos.</li><li>Ejecute la acción masiva <strong>Generate DHL labels</strong>.</li><li>Revise cada fallo: una dirección, un peso o un servicio no válido puede afectar solo a ese pedido.</li><li>Use <strong>Print last labels</strong> cuando necesite recuperar el último lote.</li></ol>
 <p>Empiece con pocos pedidos. El proceso masivo sigue necesitando direcciones, pesos y datos aduaneros correctos.</p>
@@ -85,17 +94,17 @@
 <p>Si falla el acceso, pruebe directamente Portokasse y restablezca allí la contraseña. Ver un producto en el módulo no garantiza que la cuenta pueda comprarlo ni su precio actual.</p>
 <h2 id="multitienda">Multitienda</h2>
 <p>Las páginas admiten los contextos todas las tiendas, grupo y tienda individual, con la herencia normal de PrestaShop. Guarde valores generales en todas las tiendas y credenciales, remitentes y asignaciones diferentes en cada tienda concreta.</p>
-<p>Los ajustes operativos suelen leerse para la tienda del pedido. Sin embargo, las seis tablas del módulo no tienen <code>id_shop</code> directo; aduanas de producto y lista Deutsche Post se comparten, y versión PPL/formatos son globales. Manifest e Information exigen contexto de tienda individual. Pruebe una etiqueta en cada tienda operativa.</p>
+<p>Los ajustes operativos suelen leerse para la tienda del pedido. Sin embargo, las tablas del módulo no tienen <code>id_shop</code> directo; aduanas de producto y lista Deutsche Post se comparten, y versión PPL/formatos son globales. <strong>Información</strong> está disponible para todas las tiendas, para un grupo y para una tienda individual. Seleccione una tienda individual para <strong>DHL Manifest</strong>. Pruebe una etiqueta en cada tienda operativa.</p>
 <h2 id="datos-privacidad-servicios-y-l-imites">Datos, privacidad, servicios y límites</h2>
-<p>Las credenciales y opciones se guardan en configuración de PrestaShop; etiquetas, paquetes, consentimientos, aduanas e INTERNETMARKE en seis tablas <code>dhldp_*</code>; archivos en <code>pdfs</code>; logs opcionales en <code>logs</code>; y productos Deutsche Post en <code>data/ppl.csv</code>.</p>
+<p>Las credenciales y opciones se guardan en configuración de PrestaShop; etiquetas, paquetes, consentimientos, aduanas e INTERNETMARKE en las tablas del módulo; archivos en <code>pdfs</code>; logs opcionales en <code>logs</code>; y productos Deutsche Post en <code>data/ppl.csv</code>. La tabla <code>dhldp_delivery_preference</code> guarda el lugar de depósito, el vecino y el día para la dirección y el transportista seleccionados y vincula la elección con el pedido.</p>
 <p>Según el servicio, se pueden transmitir a DHL o Deutsche Post nombres, direcciones, contenido, valores, referencias, email y teléfono. Integraciones opcionales: DHL Location Finder, Google Maps, <code>prestamodule.silberserver.de</code> para PPL, correo de la tienda y HP ePrint. La documentación local no necesita recursos externos.</p>
-<p>El remitente DHL actual solo puede estar en Alemania, la API está fijada en 2.1 y no hay tarifas de checkout ni worker en segundo plano. <code>cron_track.php</code> actualiza el seguimiento con la clave secreta; proteja la URL. El flujo antiguo de remitente austríaco, el login separado de Retoure Portal y la URL manual de tracking no corresponden a esta versión.</p>
+<p>El remitente DHL actual solo puede estar en Alemania, la API está fijada en 2.1 y no hay tarifas de checkout ni worker en segundo plano. Para actualizar el seguimiento, programe <code>cron_track.php</code> con el parámetro <code>secure_key</code> del módulo. El proceso cron necesita la clave de la aplicación para <strong>Shipment Tracking – Unified</strong> en la variable de entorno del servidor <code>DHLDP_UNIFIED_TRACKING_API_KEY</code>. El flujo antiguo de remitente austríaco, el login separado de Retoure Portal y la URL manual de tracking no corresponden a esta versión.</p>
 <p>La desinstalación quita pestañas y hooks, pero conserva tablas, configuración, etiquetas, logs y lista de productos. Elimínelos manualmente solo si desea un borrado completo y después de una copia de seguridad.</p>
 <h2 id="lista-de-comprobaci-on-antes-de-producci-on">Lista de comprobación antes de producción</h2>
 <ul><li>La cuenta Live se valida con el usuario API y EKP correctos.</li><li>Cada transportista apunta al producto y participación contratados.</li><li>Se revisaron remitente, calle/número, conversión de peso y formato de impresión.</li><li>Se probaron por separado una etiqueta nacional, una exportación necesaria y las devoluciones.</li><li>Estados, emails y consentimiento coinciden con la política de la tienda.</li><li>Cada contexto multitienda tiene una prueba propia.</li><li>El log de diagnóstico queda desactivado.</li></ul><a class="back-to-top" href="#top">Volver arriba</a></article>
     </div>
   </main>
-  <footer class="footer"><div class="footer__inner"><p>Silbersaiten · DHL Deutschepost 3.2.9</p></div></footer>
+  <footer class="footer"><div class="footer__inner"><p>Silbersaiten · DHL Deutschepost 3.2.20</p></div></footer>
   <script src="documentation.js"></script>
 </body>
 </html>

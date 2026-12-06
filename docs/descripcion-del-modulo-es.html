@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>DHL Deutschepost 3.2.9 — Descripción del módulo · DHL Deutschepost</title>
+  <title>DHL Deutschepost 3.2.20 — Descripción del módulo</title>
   <link rel="stylesheet" href="documentation.css">
 </head>
 <body id="top">
@@ -12,8 +12,8 @@
   <header class="hero">
     <div class="hero__inner">
       <a class="brand-link" href="https://www.silbersaiten.de/" target="_blank" rel="noopener"><img src="silbersaiten-logo.jpg" width="179" height="41" alt="Silbersaiten"></a>
-      <p class="hero__module">DHL Deutschepost 3.2.9</p>
-      <h1>DHL Deutschepost 3.2.9 — Descripción del módulo</h1>
+      <p class="hero__module">DHL Deutschepost 3.2.20</p>
+      <h1>DHL Deutschepost 3.2.20 — Descripción del módulo</h1>
     </div><div class="hero__stripe" aria-hidden="true"></div>
   </header>
   <main id="content" class="page-shell">
@@ -39,14 +39,14 @@
 <p>DHL Deutschepost vincula transportistas de PrestaShop con productos DHL y Deutsche Post contratados. El equipo prepara el envío en el pedido, crea y descarga etiquetas compatibles y guarda el número de seguimiento en el transportista del pedido. De forma opcional cambia el estado o envía el correo de tránsito incluido. DHL admite valores predeterminados de paquete, servicios adicionales, exportación y devoluciones; Deutsche Post controla productos INTERNETMARKE, salida PDF/PNG, posición, manifiesto y lista de expedición.</p>
 <p>El módulo reduce la introducción repetida de datos entre tienda y portal del transportista. No sustituye el contrato, no calcula precios live de checkout y no habilita servicios no disponibles en la cuenta.</p>
 <h2 id="funciones-principales">Funciones principales</h2>
-<ul><li>DHL Parcel Shipping API 2.1 para remitente configurado en Alemania.</li><li>Deutsche Post INTERNETMARKE REST en PDF o PNG.</li><li>Asociación de carriers con productos/participaciones.</li><li>Etiquetas DHL individuales y operaciones masivas compatibles.</li><li>Tracking en el pedido y cron protegido para actualización.</li><li>Estado/correo opcionales, aduanas por producto y exportación.</li><li>Formatos, dimensiones y servicios DHL predeterminados.</li><li>Packstation/Postfiliale con mapa Google opcional.</li><li>Etiquetas de devolución y flujo RMA compatible.</li><li>Manifiestos y listas cuando producto/API lo permiten.</li><li>Configuración y activación consciente del contexto multitienda.</li><li>Documentación local en seis idiomas.</li></ul>
+<ul><li>DHL Parcel Shipping API 2.1 para remitente configurado en Alemania.</li><li>Deutsche Post INTERNETMARKE REST en PDF o PNG.</li><li>Asociación de carriers con productos/participaciones.</li><li>Etiquetas DHL individuales y operaciones masivas compatibles.</li><li>Preferencias de entrega debajo del transportista seleccionado para domicilios en Alemania, con elección de lugar de depósito, vecino o día disponible.</li><li>Seguimiento en el pedido y actualizaciones programadas cuando la aplicación asociada dispone de acceso a DHL Shipment Tracking – Unified.</li><li>Estado/correo opcionales, aduanas por producto y exportación.</li><li>Formatos, dimensiones y servicios DHL predeterminados.</li><li>Ident-Check, firma del destinatario y exclusión de entrega a vecinos con DHL Paket. DHL Europaket también admite bultos voluminosos.</li><li>Postal Delivered Duty Paid (pDDP) con DHL Paket International desde Alemania a Estados Unidos y Puerto Rico.</li><li>Packstation/Postfiliale con mapa Google opcional.</li><li>Etiquetas de devolución y flujo RMA compatible.</li><li>Formatos de impresión independientes para la etiqueta de ida y la de devolución nacional incluida, como térmico y A4.</li><li>Manifiestos y listas cuando producto/API lo permiten.</li><li>Configuración y activación consciente del contexto multitienda.</li><li>Documentación local en seis idiomas.</li></ul>
 <h2 id="uso-y-flujo-habitual">Uso y flujo habitual</h2>
 <p>Es apropiado para tiendas que expiden DHL Paket contratado desde Alemania o usan INTERNETMARKE. Se selecciona el contexto, se configuran cuenta/remitente, productos y carriers, se revisa el envío del pedido y se crea la etiqueta. El módulo guarda referencias y aplica únicamente el comportamiento de estado/correo elegido. Manifest, devolución y tracking se ejecutan cuando son necesarios y compatibles.</p>
 <h2 id="ventajas-para-el-comercio">Ventajas para el comercio</h2>
 <ul><li>Menos reintroducción de pedidos y direcciones.</li><li>Etiquetas y seguimiento unidos al pedido.</li><li>Valores controlados para almacén, productos, dimensiones y formato.</li><li>DHL Paket y Deutsche Post en una sola interfaz.</li><li>Controles explícitos de consentimiento, logs y salida.</li><li>Guía y descripción offline en seis idiomas.</li></ul>
 <h2 id="administraci-on-y-multitienda">Administración y multitienda</h2>
 <p>Los apartados <strong>DHL settings</strong>, <strong>DHL DP settings</strong>, <strong>Information</strong> y <strong>DHL Manifest</strong> organizan cuenta, productos/carriers, etiquetas, adicionales, devoluciones, remitente, COD e INTERNETMARKE. Inicio rápido enlaza documentación local, catálogo Silbersaiten, soporte de pago y email.</p>
-<p>Los ajustes aceptan todas las tiendas, grupo o tienda individual y la activación sigue el contexto. Algunos recursos son globales/compartidos: formatos y versión PPL, productos descargados, aduanas por producto y tablas sin columna directa de tienda. Manifest/Information requieren una tienda. Por ello no se promete aislamiento físico completo por tienda.</p>
+<p>Los ajustes aceptan todas las tiendas, grupo o tienda individual y la activación sigue el contexto. Algunos recursos son globales/compartidos: formatos y versión PPL, productos descargados, aduanas por producto y tablas sin columna directa de tienda. <strong>Información</strong> está disponible para todas las tiendas, para un grupo y para una tienda individual. Seleccione una tienda individual para <strong>DHL Manifest</strong>. Por ello no se promete aislamiento físico completo por tienda.</p>
 <h2 id="privacidad-servicios-y-compatibilidad">Privacidad, servicios y compatibilidad</h2>
 <p>Las solicitudes pueden transmitir identidad, direcciones, contenido/valores, referencias, email y teléfono. Si el consentimiento está desactivado, email y teléfono se envían a DHL por defecto. Se guardan credenciales, etiquetas, paquetes, tracking, RMA, aduanas, productos/precios, archivos y logs opcionales; desinstalar no los elimina automáticamente.</p>
 <p>Puede contactar DHL Shipping, Returns, Token, Location Finder y Tracking; Deutsche Post INTERNETMARKE/Tracking; Silbersaiten para PPL; Google Maps si se activa; y correo/HP ePrint. La documentación es local.</p>
@@ -59,7 +59,7 @@
 <ol><li>Cree etiquetas DHL Paket e INTERNETMARKE directamente desde pedidos de PrestaShop.</li><li>Conecte carriers de PrestaShop con DHL/Deutsche Post, tracking, aduanas y devoluciones.</li><li>Gestione envíos DHL y Deutsche Post contratados desde el Back Office de PrestaShop.</li></ol><a class="back-to-top" href="#top">Volver arriba</a></article>
     </div>
   </main>
-  <footer class="footer"><div class="footer__inner"><p>Silbersaiten · DHL Deutschepost 3.2.9</p></div></footer>
+  <footer class="footer"><div class="footer__inner"><p>Silbersaiten · DHL Deutschepost 3.2.20</p></div></footer>
   <script src="documentation.js"></script>
 </body>
 </html>

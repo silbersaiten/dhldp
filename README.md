@@ -1,6 +1,9 @@
 # DHL Deutschepost
 
 ## Changelog
+#### 3.2.20
+* Updated all six offline guides and module descriptions for checkout preferences, label services, returns and tracking. Documentation pages now show the module version used for the build.
+
 #### 3.2.19
 * The Contact us link in the module menu opens the contact form on silbersaiten.de.
 

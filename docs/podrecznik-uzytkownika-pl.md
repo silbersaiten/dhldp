@@ -1,4 +1,4 @@
-# DHL Deutschepost 3.2.9 — Podręcznik użytkownika
+# Podręcznik użytkownika
 
 ## Zacznij tutaj
 
@@ -20,6 +20,8 @@ Moduł nie zawiera umowy z DHL, nie aktywuje produktów, nie oblicza stawek na �
 Jeśli brakuje danych, skontaktuj się z osobą obsługującą umowę. Moduł nie może ustalić ani aktywować numerów umownych.
 
 ## Pierwsze logowanie do portalu DHL
+
+W zakładce **Informacje** znajduje się odnośnik do [rejestracji klienta biznesowego DHL](https://www.dhl.de/kundewerden). W sprawach dotyczących modułu skorzystaj z pozycji kontaktowej w menu, która otwiera [formularz silbersaiten](https://www.silbersaiten.de/de/kontakt).
 
 1. Otwórz **Post & DHL Business Customer Portal (GKP)**: <https://geschaeftskunden.dhl.de/>.
 2. Użyj osobistego loginu otrzymanego do umowy oraz hasła początkowego lub łącza resetowania.
@@ -94,6 +96,14 @@ Wyczyść cache PrestaShop i przeglądarki tylko wtedy, gdy nadal widać stare s
 
 Sandbox sprawdza przepływ modułu, nie zakres umowy Live. Przed regularną wysyłką wykonaj również kontrolowany test Live.
 
+## Ustawienia preferencji dostawy przy składaniu zamówienia
+
+Przypisz przewoźnikowi odpowiedni produkt, np. **DHL Paket**. W ustawieniach DHL włącz wybór miejsca pozostawienia paczki i sąsiada, wybór dnia dostawy lub obie opcje. Podaj liczbę dni kalendarzowych do przekazania paczki DHL. Wpisz `0`, jeśli nadajesz ją w dniu zamówienia.
+
+Przetestuj dostawę na niemiecki adres domowy z pięciocyfrowym kodem pocztowym. Pod wybranym przewoźnikiem kupujący może wskazać miejsce pozostawienia przesyłki albo sąsiada. Włączenie wzrokowej kontroli wieku wyłącza te dwie opcje. Dla punktów odbioru preferencje są ukryte. Wybór z zamówienia jest uwzględniany przy tworzeniu etykiet pojedynczo i zbiorczo.
+
+DHL podaje dostępne dni na podstawie kodu pocztowego i planowanej daty nadania. W trybie produkcyjnym usługa korzysta z numeru EKP sklepu oraz danych aplikacji partnera na serwerze (`DHLDP_CHECKOUT_APP_ID` i `DHLDP_CHECKOUT_APP_TOKEN`). Przed utworzeniem etykiety sprawdź, czy wybrany termin wciąż jest aktualny.
+
 ## Pierwsza etykieta DHL
 
 1. Otwórz zamówienie testowe ze zmapowanym przewoźnikiem.
@@ -105,6 +115,13 @@ Sandbox sprawdza przepływ modułu, nie zakres umowy Live. Przed regularną wysy
 7. Sprawdź numer śledzenia oraz czy status lub wiadomość wykonały się tylko raz.
 
 Numer domu zawsze przechowuj w osobnym polu. Połączona linia adresu jest częstą przyczyną odrzucenia.
+
+## Usługi doręczenia, dane celne i etykiety zwrotne
+
+- **DHL Paket.** W zamówieniu możesz wykluczyć doręczenie do sąsiada lub zażądać podpisu przy odbiorze (**Empfängerunterschrift**). Dla **Ident-Check** wpisz imię i nazwisko w osobnych polach zgodnie z dokumentem tożsamości odbiorcy.
+- **DHL Europaket (V54).** Dla kwalifikującej się przesyłki ponadgabarytowej wybierz **Sperrgut** i sprawdź oznaczenie na etykiecie.
+- **DHL Paket International (V53).** Przy wysyłce z Niemiec do Stanów Zjednoczonych lub Portoryka możesz wybrać **Postal Delivered Duty Paid (pDDP)**. Podaj masę netto każdej pozycji celnej oraz masę całej przesyłki z opakowaniem.
+- **Zwroty i druk.** Dołączoną krajową etykietę zwrotną możesz wydrukować na papierze A4, a etykietę nadawczą w formacie termicznym `910-300-400`. Sprawdź oba pliki PDF. Zwrot utworzony później w ramach obsługi zwrotów korzysta z interfejsu DHL Returns API. Jeśli DHL odrzuci zwrot online, sprawdź, czy identyfikator `receiverId` z umowy odpowiada trzyliterowemu kodowi kraju zapisanemu małymi literami, którego używa moduł (np. `deu`).
 
 ## Etykiety zbiorcze
 
@@ -156,15 +173,15 @@ Jeśli logowanie nie działa, sprawdź Portokasse bezpośrednio i zresetuj tam h
 
 Ustawienia obsługują wszystkie sklepy, grupę i pojedynczy sklep z dziedziczeniem PrestaShop. Ogólne wartości zapisuj globalnie, a różne dane logowania, nadawców i mapowania — w konkretnym sklepie.
 
-Ustawienia operacyjne są zwykle odczytywane dla sklepu zamówienia. Sześć tabel nie ma jednak bezpośredniego `id_shop`; dane celne produktów i lista Deutsche Post są współdzielone, a wersja PPL i formaty globalne. Manifest i Information wymagają pojedynczego sklepu. Testuj etykietę w każdym sklepie.
+Ustawienia operacyjne są zwykle odczytywane dla sklepu zamówienia. Tabele modułu nie mają jednak bezpośredniego `id_shop`; dane celne produktów i lista Deutsche Post są współdzielone, a wersja PPL i formaty globalne. Zakładkę **Informacje** można otworzyć dla wszystkich sklepów, grupy sklepów lub pojedynczego sklepu. Dla **DHL Manifest** wybierz pojedynczy sklep. Testuj etykietę w każdym sklepie.
 
 ## Dane, prywatność, usługi i ograniczenia
 
-Dane logowania i opcje są w konfiguracji PrestaShop; etykiety, paczki, zgody, cło i INTERNETMARKE w sześciu tabelach `dhldp_*`; pliki w `pdfs`; logi w `logs`; produkty Deutsche Post w `data/ppl.csv`.
+Dane logowania i opcje są w konfiguracji PrestaShop; etykiety, paczki, zgody, cło i INTERNETMARKE w tabelach modułu; pliki w `pdfs`; logi w `logs`; produkty Deutsche Post w `data/ppl.csv`. Tabela `dhldp_delivery_preference` zapisuje miejsce pozostawienia paczki, sąsiada i dzień dostawy dla wybranego adresu i przewoźnika oraz wiąże ten wybór z zamówieniem.
 
 Zależnie od usługi do DHL lub Deutsche Post mogą trafić nazwiska, adresy, zawartość, wartości, referencje, e-mail i telefon. Opcjonalne integracje: DHL Location Finder, Google Maps, `prestamodule.silberserver.de` dla PPL, poczta sklepu i HP ePrint. Lokalna dokumentacja nie wymaga zewnętrznych zasobów.
 
-Kraj nadawcy DHL jest ograniczony do Niemiec, API do 2.1; brak stawek checkout i workera. `cron_track.php` aktualizuje śledzenie z tajnym kluczem — chroń URL. Dawny nadawca austriacki, osobny Retoure Portal i ręczny stary URL śledzenia nie dotyczą tej wersji.
+Kraj nadawcy DHL jest ograniczony do Niemiec, API do 2.1; brak stawek checkout i workera. Aby aktualizować statusy, zaplanuj uruchamianie `cron_track.php` z parametrem `secure_key` modułu. Proces cron wymaga klucza aplikacji **Shipment Tracking – Unified** w zmiennej środowiskowej serwera `DHLDP_UNIFIED_TRACKING_API_KEY`. Dawny nadawca austriacki, osobny Retoure Portal i ręczny stary URL śledzenia nie dotyczą tej wersji.
 
 Odinstalowanie usuwa zakładki i hooki, ale zachowuje tabele, konfigurację, etykiety, logi i listę produktów. Usuń je ręcznie po kopii tylko, gdy potrzebne jest pełne skasowanie.
 
