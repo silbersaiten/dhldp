@@ -2727,28 +2727,17 @@ class DhlDp extends Module
             'changelog' => file_exists(dirname(__FILE__) . '/README.md'),
             '_path' => $this->getPathUri()
         ));
+        require_once _PS_MODULE_DIR_ . 'dhldp/classes/SbsDhldpDocumentation.php';
+        $this->context->smarty->assign('dhldp_help', SbsDhldpDocumentation::links($this->context->language->iso_code, $this->getPathUri()));
+
         return $this->display(__FILE__, 'views/templates/admin/menu.tpl');
     }
 
     public function renderQuickStartPanel()
     {
-        $documents = array(
-            'en' => array('user-guide-en.html', 'module-description-en.html'),
-            'de' => array('benutzerhandbuch-de.html', 'modulbeschreibung-de.html'),
-            'es' => array('manual-de-usuario-es.html', 'descripcion-del-modulo-es.html'),
-            'pl' => array('podrecznik-uzytkownika-pl.html', 'opis-modulu-pl.html'),
-            'it' => array('manuale-utente-it.html', 'descrizione-modulo-it.html'),
-            'fr' => array('guide-utilisateur-fr.html', 'description-module-fr.html'),
-        );
+        require_once _PS_MODULE_DIR_ . 'dhldp/classes/SbsDhldpDocumentation.php';
+        $help = SbsDhldpDocumentation::links($this->context->language->iso_code, $this->getPathUri());
 
-        $iso_code = Tools::strtolower((string)$this->context->language->iso_code);
-        $iso_parts = preg_split('/[-_]/', $iso_code);
-        $iso_code = isset($iso_parts[0]) ? $iso_parts[0] : 'en';
-        if (!isset($documents[$iso_code])) {
-            $iso_code = 'en';
-        }
-
-        $docs_url = $this->getPathUri() . 'docs/';
         $this->context->smarty->assign(array(
             'dhldp_quick_start_title' => $this->l('Quick start'),
             'dhldp_quick_start_intro' => $this->l('Complete these steps before creating production labels:'),
@@ -2759,15 +2748,16 @@ class DhlDp extends Module
                 $this->l('Enter the shipper address or an exact GKP shipper reference; configure Portokasse separately if you use INTERNETMARKE.'),
                 $this->l('Create a test label from an order and verify the file and tracking number before going live.'),
             ),
-            'dhldp_user_guide_label' => $this->l('User guide'),
-            'dhldp_module_description_label' => $this->l('Module description'),
-            'dhldp_more_modules_label' => $this->l('More PrestaShop modules'),
-            'dhldp_paid_support_label' => $this->l('Paid support'),
+            'dhldp_user_guide_label' => $help['guide'],
+            'dhldp_module_description_label' => $help['description'],
+            'dhldp_more_modules_label' => $help['modules'],
+            'dhldp_paid_support_label' => $help['paid'],
+            'dhldp_help' => $help,
             'dhldp_support_email_label' => $this->l('Support email'),
-            'dhldp_user_guide_url' => $docs_url . $documents[$iso_code][0],
-            'dhldp_module_description_url' => $docs_url . $documents[$iso_code][1],
-            'dhldp_more_modules_url' => 'https://www.silbersaiten.de/de/28-prestashop-module',
-            'dhldp_paid_support_url' => 'https://www.silbersaiten.de/de/44-support',
+            'dhldp_user_guide_url' => $help['guide_url'],
+            'dhldp_module_description_url' => $help['description_url'],
+            'dhldp_more_modules_url' => $help['modules_url'],
+            'dhldp_paid_support_url' => $help['paid_url'],
             'dhldp_support_email_url' => 'mailto:support@silbersaiten.de',
         ));
 

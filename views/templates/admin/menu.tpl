@@ -21,8 +21,8 @@
             {if $changelog == true}
                 <li><a href="{$_path|escape:'htmlall':'UTF-8'}README.md" class="readme-fancybox">{l s='Changelog' mod='dhldp'}</a></li>
             {/if}
-            <li><a href="https://www.silbersaiten.de/de/kontakt" target="_blank" rel="noopener">{l s='contact us' mod='dhldp'}</a></li>
-            <li><a href="https://addons.prestashop.com/de/20_silbersaiten" target="_blank">{l s='our modules' mod='dhldp'}</a></li>
+            <li><a href="{$dhldp_help.contact_url|escape:'html':'UTF-8'}" target="_blank" rel="noopener noreferrer"><i class="icon-envelope" aria-hidden="true"></i> {$dhldp_help.contact|escape:'html':'UTF-8'}</a></li>
+            <li><a href="{$dhldp_help.modules_url|escape:'html':'UTF-8'}" target="_blank" rel="noopener noreferrer"><i class="icon-th-list" aria-hidden="true"></i> {$dhldp_help.modules|escape:'html':'UTF-8'}</a></li>
         </ul>
     </div>
 </nav>

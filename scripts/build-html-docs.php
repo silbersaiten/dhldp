@@ -261,6 +261,15 @@ function buildToc($headings)
     return '<ul>' . implode("\n", $items) . '</ul>';
 }
 
+// This CLI generator uses the same fixed filenames and links as the settings panel.
+if (PHP_SAPI !== 'cli') {
+    exit;
+}
+if (!defined('_PS_VERSION_')) {
+    define('_PS_VERSION_', 'offline');
+}
+require_once $moduleRoot . '/classes/SbsDhldpDocumentation.php';
+
 foreach ($documents as $lang => $labels) {
     foreach (array('guide', 'description') as $type) {
         $base = $labels[$type];
@@ -274,6 +283,17 @@ foreach ($documents as $lang => $labels) {
         $title = $moduleName . ' ' . $version . ' — ' . $parsed['title'];
         $guideCurrent = $type === 'guide' ? ' aria-current="page"' : '';
         $descriptionCurrent = $type === 'description' ? ' aria-current="page"' : '';
+        $help = SbsDhldpDocumentation::links($lang, '');
+        $actions = '';
+        foreach (array('contact', 'modules', 'paid') as $key) {
+            $actions .= '<a class="button" href="' . escapeHtml($help[$key . '_url']) . '" target="_blank" rel="noopener noreferrer">' . escapeHtml($help[$key]) . '</a>';
+        }
+        $actions .= '<a href="mailto:support@silbersaiten.de">support@silbersaiten.de</a>';
+        $languages = '';
+        foreach ($documents as $iso => $translation) {
+            $current = $lang === $iso ? ' aria-current="page"' : '';
+            $languages .= '<a lang="' . escapeHtml($iso) . '" hreflang="' . escapeHtml($iso) . '" href="' . escapeHtml($translation[$type] . '.html') . '"' . $current . '>' . strtoupper($iso) . '</a> ';
+        }
         $html = '<!doctype html>' . "\n"
             . '<html lang="' . escapeHtml($lang) . '">' . "\n"
             . '<head>' . "\n"
@@ -298,10 +318,12 @@ foreach ($documents as $lang => $labels) {
             . '      <a class="button" href="' . escapeHtml($labels['description'] . '.html') . '"' . $descriptionCurrent . '>' . escapeHtml($labels['description_label']) . '</a>' . "\n"
             . '      <button class="button button--print" type="button" data-print-document>' . escapeHtml($labels['print']) . '</button>' . "\n"
             . '    </nav>' . "\n"
+            . '    <div class="document-nav">' . $languages . '</div>' . "\n"
             . '    <div class="layout">' . "\n"
             . '      <nav class="toc" aria-label="' . escapeHtml($labels['toc']) . '"><h2 class="toc__title">' . escapeHtml($labels['toc']) . '</h2>' . buildToc($parsed['headings']) . '</nav>' . "\n"
             . '      <article class="document-card">' . $parsed['html'] . '<a class="back-to-top" href="#top">' . escapeHtml($labels['top']) . '</a></article>' . "\n"
             . '    </div>' . "\n"
+            . '    <div class="document-nav">' . $actions . '</div>' . "\n"
             . '  </main>' . "\n"
             . '  <footer class="footer"><div class="footer__inner"><p>Silbersaiten · ' . escapeHtml($moduleName . ' ' . $version) . '</p></div></footer>' . "\n"
             . '  <script src="documentation.js"></script>' . "\n"

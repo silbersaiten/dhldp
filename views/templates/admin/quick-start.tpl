@@ -20,6 +20,9 @@
         </a>
     </div>
     <div class="dhldp-quick-start__buttons dhldp-quick-start__service-buttons">
+        <a class="btn btn-default" href="{$dhldp_help.contact_url|escape:'html':'UTF-8'}" target="_blank" rel="noopener noreferrer">
+            <i class="icon-envelope" aria-hidden="true"></i> {$dhldp_help.contact|escape:'htmlall':'UTF-8'}
+        </a>
         <a class="btn btn-default" href="{$dhldp_more_modules_url|escape:'html':'UTF-8'}" target="_blank" rel="noopener">
             <i class="icon-puzzle-piece" aria-hidden="true"></i> {$dhldp_more_modules_label|escape:'htmlall':'UTF-8'}
         </a>
