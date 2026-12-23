@@ -16,3 +16,4 @@ $_MODULE['<{dhldp}prestashop>dhldp_8733e6e89ceb14fa145ecd35cc889262'] = 'DHL -pr
 $_MODULE['<{dhldp}prestashop>dhldp_a66bb4465e147ff5288872fc5746c89d'] = 'Det er feil på skjemaet';
 $_MODULE['<{dhldp}prestashop>dhldp_cae971cce8843ea05b35bdaa849a0214'] = 'Du må velge en butikk før du konfigurerer modulen.';
 $_MODULE['<{dhldp}prestashop>order-list_27b0d838ac5d6ac64380f9acdb541f65'] = 'Tilleggstjenester';
+$_MODULE['<{dhldp}prestashop>dhldp_f5efa0dfb7d434633727273078a4d24a'] = 'Kontroller DHL-mottakerens adresse. Skriv gaten og det bekreftede husnummeret i gatefeltet. Bruk den andre adresselinjen kun til leveringsopplysninger.';

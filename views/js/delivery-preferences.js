@@ -42,7 +42,7 @@
                 return;
             }
             var carrier = document.querySelector('input[name="delivery_option[' + panel.dataset.address + ']"]:checked');
-            var list = carrier && carrier.closest('.delivery-options, .delivery_options_address, .delivery_options');
+            var list = carrier && carrier.closest('.delivery-options__list, .delivery-options, .delivery_options_address, .delivery_options');
             if (list) {
                 if (panel.parentNode !== list.parentNode || !(list.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING)) {
                     list.insertAdjacentElement('afterend', panel);

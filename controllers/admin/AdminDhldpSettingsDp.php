@@ -373,7 +373,6 @@ class AdminDhldpSettingsDpController extends ModuleAdminController
     public function displayFormDPSettings()
     {
         $helper = new HelperForm();
-        $helper->required = false;
         $helper->id = null;// Tab::getCurrentTabId();
         $helper->currentIndex = $this->getAdminControllerLink($this->controller_name);
         $helper->table = 'dp_configure';

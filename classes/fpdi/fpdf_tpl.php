@@ -94,8 +94,7 @@ class FPDFTPL extends FPDIBridge
     public function endTemplate()
     {
         if (is_subclass_of($this, 'TCPDF')) {
-            $args = func_get_args();
-            return call_user_func_array(array($this, 'TCPDF::endTemplate'), $args);
+            return parent::endTemplate(...func_get_args());
         }
 
         if ($this->_inTpl) {
@@ -214,8 +213,7 @@ class FPDFTPL extends FPDIBridge
     public function SetFont($family, $style = '', $size = null, $fontfile = '', $subset = 'default', $out = true)
     {
         if (is_subclass_of($this, 'TCPDF')) {
-            $args = func_get_args();
-            return call_user_func_array(array($this, 'TCPDF::SetFont'), $args);
+            return parent::SetFont(...func_get_args());
         }
         unset($fontfile, $subset, $out);
         parent::SetFont($family, $style, $size);
@@ -251,8 +249,7 @@ class FPDFTPL extends FPDIBridge
         $altimgs = array()
     ) {
         if (is_subclass_of($this, 'TCPDF')) {
-            $args = func_get_args();
-            return call_user_func_array(array($this, 'TCPDF::Image'), $args);
+            return parent::Image(...func_get_args());
         }
 
         unset($align, $resize, $dpi, $palign, $ismask, $imgmask, $border, $fitbox, $hidden, $fitonpage, $alt, $altimgs);
@@ -270,8 +267,7 @@ class FPDFTPL extends FPDIBridge
     public function AddPage($orientation = '', $format = '', $keepmargins = false, $tocpage = false)
     {
         if (is_subclass_of($this, 'TCPDF')) {
-            $args = func_get_args();
-            return call_user_func_array(array($this, 'TCPDF::AddPage'), $args);
+            return parent::AddPage(...func_get_args());
         }
 
         unset($keepmargins, $tocpage);
@@ -286,8 +282,7 @@ class FPDFTPL extends FPDIBridge
     public function Link($x, $y, $w, $h, $link, $spaces = 0)
     {
         if (is_subclass_of($this, 'TCPDF')) {
-            $args = func_get_args();
-            return call_user_func_array(array($this, 'TCPDF::Link'), $args);
+            return parent::Link(...func_get_args());
         }
         unset($spaces);
 
@@ -301,8 +296,7 @@ class FPDFTPL extends FPDIBridge
     public function AddLink()
     {
         if (is_subclass_of($this, 'TCPDF')) {
-            $args = func_get_args();
-            return call_user_func_array(array($this, 'TCPDF::AddLink'), $args);
+            return parent::AddLink(...func_get_args());
         }
 
         if ($this->_inTpl) {
@@ -315,8 +309,7 @@ class FPDFTPL extends FPDIBridge
     public function SetLink($link, $y = 0, $page = -1)
     {
         if (is_subclass_of($this, 'TCPDF')) {
-            $args = func_get_args();
-            return call_user_func_array(array($this, 'TCPDF::SetLink'), $args);
+            return parent::SetLink(...func_get_args());
         }
 
         if ($this->_inTpl) {

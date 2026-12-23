@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>DHL Deutschepost 3.2.20 — Module description</title>
+  <title>DHL Deutschepost 3.2.23 — Module description</title>
   <link rel="stylesheet" href="documentation.css">
 </head>
 <body id="top">
@@ -12,8 +12,8 @@
   <header class="hero">
     <div class="hero__inner">
       <a class="brand-link" href="https://www.silbersaiten.de/" target="_blank" rel="noopener"><img src="silbersaiten-logo.jpg" width="179" height="41" alt="Silbersaiten"></a>
-      <p class="hero__module">DHL Deutschepost 3.2.20</p>
-      <h1>DHL Deutschepost 3.2.20 — Module description</h1>
+      <p class="hero__module">DHL Deutschepost 3.2.23</p>
+      <h1>DHL Deutschepost 3.2.23 — Module description</h1>
     </div><div class="hero__stripe" aria-hidden="true"></div>
   </header>
   <main id="content" class="page-shell">
@@ -61,7 +61,7 @@
 <h2 id="external-services">External services</h2>
 <p>Runtime functions can contact DHL Parcel Shipping, Returns, token, Location Finder and tracking services; Deutsche Post INTERNETMARKE and tracking; Silbersaiten infrastructure for the PPL CSV; Google Maps when explicitly enabled; and the shop mail system/HP ePrint address when configured. The included documentation itself is fully local and uses no CDN.</p>
 <h2 id="compatibility">Compatibility</h2>
-<p>The module declares PrestaShop <code>1.6</code> as minimum and the currently executing PrestaShop version as maximum. Its changelog records compatibility work for PrestaShop 8 and 9. No formal PHP version range is declared; the changelog records fixes for PHP 7.2 and 8.4. The current code is not compatible with PHP 8.5 because of its <code>SoapClient::__doRequest()</code> method signature. The exact environment and contracted carrier products must be tested before production.</p>
+<p>The module was tested with PrestaShop 9.2.1 and PHP 8.5. The declared minimum is PrestaShop 1.6. Both DHL and Deutsche Post use REST. The module does not require the PHP SOAP extension.</p>
 <h2 id="important-limitations">Important limitations</h2>
 <ul><li>DHL sender country is Germany only in the current API definition.</li><li>DHL API selection is fixed to version 2.1.</li><li>Live accounts and eligible contract products are required.</li><li>There is no live checkout-rate engine, background queue or automatic log/file retention cleanup.</li><li>External availability, prices, delivery performance and service acceptance are controlled by DHL/Deutsche Post, not guaranteed by the module.</li><li>Multishop configuration is supported, but not every custom data store is physically separated by shop.</li></ul>
 <h2 id="main-advantages">Main advantages</h2>
@@ -71,7 +71,7 @@
     </div>
     <div class="document-nav"><a class="button" href="https://www.silbersaiten.de/en/contact-us" target="_blank" rel="noopener noreferrer">Contact support</a><a class="button" href="https://www.silbersaiten.de/en/28-prestashop-modules" target="_blank" rel="noopener noreferrer">More modules</a><a class="button" href="https://www.silbersaiten.de/en/44-support" target="_blank" rel="noopener noreferrer">Paid support</a><a href="mailto:support@silbersaiten.de">support@silbersaiten.de</a></div>
   </main>
-  <footer class="footer"><div class="footer__inner"><p>Silbersaiten · DHL Deutschepost 3.2.20</p></div></footer>
+  <footer class="footer"><div class="footer__inner"><p>Silbersaiten · DHL Deutschepost 3.2.23</p></div></footer>
   <script src="documentation.js"></script>
 </body>
 </html>

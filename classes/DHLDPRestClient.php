@@ -260,7 +260,7 @@ class DHLDPRestClient implements Iterator, ArrayAccess
             'body' => $client->response,
         ), $client->error);
 
-        curl_close($client->handle);
+        $client->handle = null;
         return $client;
     }
 

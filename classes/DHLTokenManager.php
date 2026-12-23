@@ -165,7 +165,6 @@ class DHLTokenManager
             'content_type' => curl_getinfo($ch, CURLINFO_CONTENT_TYPE),
             'body' => $response,
         ), $error);
-        curl_close($ch);
         if ($error) {
             throw new \Exception('DHL API Request Error: ' . $error);
         }

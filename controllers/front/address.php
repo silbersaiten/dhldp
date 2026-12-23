@@ -41,7 +41,7 @@ class DHLDPAddressModuleFrontController extends ModuleFrontController
                     die(json_encode($this->module->dhldp_api_rest->getRestPostfiliales($address)));
                 }
             } elseif (Tools::getValue('action') == 'setprivate') {
-                die(DHLDPOrder::updatePermission((int)Context::getContext()->cart->id, (Tools::getValue('permission', 0)) == '1' ? 1 : 0));
+                die(DHLDPOrder::updatePermission((int)Context::getContext()->cart->id, (Tools::getValue('permission', 0)) == '1' ? 1 : 0) ? '1' : '0');
             } elseif (Tools::getValue('action') == 'getprivate') {
                 if (DHLDPOrder::hasPermissionForTransferring((int)Context::getContext()->cart->id) === false) {
                     DHLDPOrder::updatePermission((int)Context::getContext()->cart->id, 0);

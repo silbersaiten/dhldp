@@ -63,8 +63,7 @@ For returns, use the participation from the relevant DHL Retoure contract positi
 
 ## Requirements and compatibility
 
-- PrestaShop: the module declares version 1.6 as its minimum and the running PrestaShop version as its maximum. The changelog includes work for PrestaShop 8 and 9.
-- PHP: no formal range is declared. The changelog records PHP 7.2 and 8.4 fixes. The current code is not compatible with PHP 8.5 because of the `SoapClient::__doRequest()` method signature; use a supported PHP version such as 8.4 until the module is adapted.
+- The module was tested with PrestaShop 9.2.1 and PHP 8.5. The declared minimum is PrestaShop 1.6. Both DHL and Deutsche Post use REST. The module does not require the PHP SOAP extension.
 - PHP/runtime: outbound HTTPS, cURL, JSON and mbstring are used. The `logs`, `pdfs` and `data` module directories must be writable.
 - DHL: current shipper country is Germany (`DE`) and the configured shipping API version is fixed to `2.1`.
 - Accounts: Live DHL labels require GKP credentials and contracted products. INTERNETMARKE requires a Deutsche Post Portokasse account.
@@ -116,7 +115,18 @@ The delivery days shown are those DHL offers for the postcode and planned handov
 6. Open the generated PDF and verify sender, recipient, product, format and shipment number.
 7. Confirm that the tracking number appears on the order and that any configured order-status or email action occurred exactly once.
 
-If the recipient address arrives as one combined street line, split the house number into its dedicated field. This is a frequent reason for label rejection.
+### House numbers for DHL Paket National and DHL Kleinpaket
+
+For DHL Paket National (`V01PAK`) and DHL Kleinpaket (`V62KP`), the module checks both address lines for regular delivery addresses in Germany. This applies to individual labels and bulk label creation.
+
+- Street on line 1, house number on line 2. With `Chausseestr.` on line 1 and only `2a` on line 2, the module sends `2a` to DHL as the house number.
+- Street and house number on line 1, address details on line 2. With `Chausseestr. 2a` and `Hinterhaus, 2. OG` (rear building, second floor), the delivery detail prints on its own line.
+
+**When an administrator needs to check the address**
+
+`Chausseestr.` and `2. OG` give a floor but no house number. `Chausseestr. 2a` and `14` give two possible numbers. A mixed second line such as `2a, Hinterhaus` after `Chausseestr.` also needs review. A warning appears in the DHL panel before label creation. A bulk run skips the affected shipment and continues with valid shipments.
+
+Verify the address and open the DHL recipient address fields. Enter the street and confirmed house number together under **Street name**, for example `Chausseestr. 2a`. Put any remaining delivery detail under **Address addition**, for example `Hinterhaus`. Generate the label for that shipment. The correction applies to the label.
 
 ## Delivery services, customs and return labels
 
@@ -143,7 +153,7 @@ Start with a small batch. Bulk processing does not remove the need for valid ord
 | Authentication works in the portal but not in the module | A personal portal user and API system user were confused, or the password expired | Use the credentials assigned for API use. Remember that a system user cannot log into the portal UI. |
 | No DHL action appears on an order | Its PrestaShop carrier is not mapped in the current shop context | Recreate the carrier mapping for the order's carrier and shop. |
 | Product or participation is rejected | Wrong part of the billing number was entered or the product is not contracted | Re-read the 14-character billing number: select characters 11–12 as product and enter characters 13–14 as participation. |
-| Address is rejected | House number is missing/combined, postcode or country is invalid | Separate street and house number and compare the address with the destination format. |
+| Address is rejected | Missing or ambiguous house number, invalid postcode or country | Check the house number, postcode and destination country. For DHL Paket National and DHL Kleinpaket, follow the recipient address warning in the DHL panel. |
 | Weight/dimensions are rejected | Empty, zero, wrongly converted or beyond product limits | Check product weights, packaging weight and conversion rate (`1` for kg, `0.001` for grams). |
 | Export shipment fails | Customs description, value, origin or tariff number is missing | Complete every customs position; the module validates tariff numbers as 6, 8 or 10 digits. |
 | A service is unavailable | It is not supported by product, destination or contract | Remove the service or ask DHL to confirm the contract position. |

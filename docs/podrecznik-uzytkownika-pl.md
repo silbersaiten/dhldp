@@ -61,8 +61,7 @@ Dla zwrotów użyj udziału z właściwej pozycji DHL Retoure. `01` jest częste
 
 ## Wymagania i zgodność
 
-- PrestaShop: moduł deklaruje 1.6 jako minimum, a uruchomioną wersję PrestaShop jako maksimum. CHANGELOG zawiera zmiany dla PrestaShop 8 i 9.
-- PHP: brak formalnego zakresu. Odnotowano poprawki dla PHP 7.2 i 8.4. Obecny kod nie działa z PHP 8.5 z powodu sygnatury `SoapClient::__doRequest()`; do czasu adaptacji użyj zgodnej wersji, np. PHP 8.4.
+- Moduł przetestowano z PrestaShop 9.2.1 i PHP 8.5. Deklarowana wersja minimalna to PrestaShop 1.6. Moduł komunikuje się z DHL i Deutsche Post przez REST i nie wymaga rozszerzenia SOAP dla PHP.
 - Środowisko: wymagane są wychodzące HTTPS, cURL, JSON i mbstring; katalogi `logs`, `pdfs` i `data` muszą być zapisywalne.
 - DHL: kraj nadawcy to obecnie tylko Niemcy (`DE`), a wersja API wysyłkowego jest ustawiona na `2.1`.
 - Konta: Live wymaga danych GKP i zakontraktowanych produktów; INTERNETMARKE wymaga Portokasse.
@@ -114,7 +113,18 @@ DHL podaje dostępne dni na podstawie kodu pocztowego i planowanej daty nadania.
 6. Otwórz PDF i zweryfikuj nadawcę, odbiorcę, produkt, format i numer przesyłki.
 7. Sprawdź numer śledzenia oraz czy status lub wiadomość wykonały się tylko raz.
 
-Numer domu zawsze przechowuj w osobnym polu. Połączona linia adresu jest częstą przyczyną odrzucenia.
+### Numer domu w DHL Paket National i DHL Kleinpaket
+
+W przypadku usług DHL Paket National (`V01PAK`) i DHL Kleinpaket (`V62KP`) moduł sprawdza oba wiersze zwykłego adresu dostawy na terenie Niemiec. Dotyczy to zarówno etykiet pojedynczych, jak i tworzonych zbiorczo.
+
+- Ulica w pierwszym wierszu, numer domu w drugim. Jeśli pierwszy wiersz zawiera `Chausseestr.`, a drugi tylko `2a`, moduł przekazuje DHL `2a` jako numer domu.
+- Ulica i numer domu w pierwszym wierszu, uzupełnienie adresu w drugim. Przy wpisach `Chausseestr. 2a` i `Hinterhaus, 2. OG` (oficyna, drugie piętro) uzupełnienie drukuje się w osobnym wierszu.
+
+**Kiedy administrator musi sprawdzić adres**
+
+Wpisy `Chausseestr.` i `2. OG` wskazują piętro, ale brakuje numeru domu. Przy `Chausseestr. 2a` i `14` możliwe są dwa numery. Sprawdź również adresy takie jak `Chausseestr.` z wpisem `2a, Hinterhaus` w drugim wierszu. Przed utworzeniem etykiety w panelu DHL pojawia się ostrzeżenie. Podczas tworzenia etykiet zbiorczo moduł pomija tę przesyłkę i przetwarza pozostałe prawidłowe przesyłki.
+
+Sprawdź adres i otwórz pola adresu odbiorcy w panelu DHL. W polu ulicy wpisz ulicę i potwierdzony numer domu, na przykład `Chausseestr. 2a`. W polu uzupełnienia adresu wpisz pozostałe szczegóły, na przykład `Hinterhaus`. Następnie wygeneruj etykietę dla tej przesyłki. Zmiana dotyczy adresu na etykiecie.
 
 ## Usługi doręczenia, dane celne i etykiety zwrotne
 
@@ -140,7 +150,7 @@ Zacznij od małej partii. Przetwarzanie zbiorcze nadal wymaga prawidłowych adre
 | Portal działa, moduł nie | Pomylenie użytkownika osobistego z systemowym lub wygasłe hasło | Użyj danych API; użytkownik systemowy nie loguje się do WWW GKP. |
 | Brak akcji DHL | Brak mapowania przewoźnika w danym sklepie | Zapisz mapowanie w kontekście zamówienia. |
 | Odrzucony produkt/udział | Wpisano złą część numeru | Znaki 11–12 = produkt, 13–14 = udział. |
-| Odrzucony adres | Numer w polu ulicy, zły kod lub kraj | Rozdziel ulicę/numer i sprawdź format kraju. |
+| Odrzucony adres | Brakujący lub niejednoznaczny numer domu, błędny kod pocztowy lub kraj | Sprawdź numer domu, kod i kraj docelowy. W przypadku DHL Paket National i DHL Kleinpaket skorzystaj z ostrzeżenia w panelu DHL. |
 | Odrzucona waga/wymiary | Puste, zero, zła konwersja lub przekroczony limit | Sprawdź wagę i opakowanie; `1` dla kg, `0.001` dla gramów. |
 | Błąd eksportu | Brak opisu, wartości, pochodzenia lub taryfy | Uzupełnij każdą pozycję; moduł sprawdza 6, 8 lub 10 cyfr. |
 | Usługa niedostępna | Produkt, cel lub umowa jej nie obsługuje | Usuń usługę albo potwierdź umowę z DHL. |

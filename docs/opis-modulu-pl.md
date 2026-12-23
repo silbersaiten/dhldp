@@ -54,7 +54,7 @@ Ustawienia obsługują wszystkie sklepy, grupę lub jeden sklep oraz aktywację 
 
 Moduł może kontaktować DHL Shipping/Returns/Token/Location Finder/Tracking, Deutsche Post INTERNETMARKE/Tracking, Silbersaiten dla PPL, opcjonalnie Google Maps oraz pocztę/HP ePrint. Dokumentacja działa lokalnie.
 
-Kod deklaruje PrestaShop od `1.6` do wersji bieżącej, a CHANGELOG wymienia PrestaShop 8 i 9. Brak formalnego zakresu PHP; opisano poprawki dla 7.2 i 8.4. Obecny kod nie jest zgodny z PHP 8.5 z powodu sygnatury `SoapClient::__doRequest()`. Wymagany jest test konkretnego środowiska.
+Moduł przetestowano z PrestaShop 9.2.1 i PHP 8.5. Deklarowana wersja minimalna to PrestaShop 1.6. Moduł komunikuje się z DHL i Deutsche Post przez REST i nie wymaga rozszerzenia SOAP dla PHP.
 
 ## Ważne ograniczenia
 

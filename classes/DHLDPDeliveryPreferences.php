@@ -115,7 +115,6 @@ class DHLDPDeliveryPreferences
             CURLOPT_HTTPHEADER => array('Accept: application/json', 'X-EKP: ' . $ekp)));
         $raw = curl_exec($curl);
         $ok = curl_getinfo($curl, CURLINFO_HTTP_CODE) === 200 && $raw !== false;
-        curl_close($curl);
         $days = $ok ? self::offeredDays(json_decode($raw, true), $start) : array();
         $cookie->dhldp_delivery_days = json_encode(array('key' => $key, 'expires' => time() + ($ok ? 600 : 30), 'days' => $days));
         return $days;

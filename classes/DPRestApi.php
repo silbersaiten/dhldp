@@ -63,7 +63,6 @@ class DPRestApi
                 }
             }
             $content = curl_exec($curl);
-            curl_close($curl);
             return $content;
         } else {
             return false;
@@ -106,10 +105,10 @@ class DPRestApi
             $handle = fopen('php://memory', 'r+');
             fwrite($handle, $csvContent);
             rewind($handle);
-            $header = fgetcsv($handle, 0, ';');
+            $header = fgetcsv($handle, 0, ';', '"', '\\');
             $header = array_map(function ($value) {return mb_convert_encoding($value, 'UTF-8', 'ISO-8859-1');}, $header);
 
-            while (($data = fgetcsv($handle, 0, ';')) !== false) {
+            while (($data = fgetcsv($handle, 0, ';', '"', '\\')) !== false) {
                 $data = array_map(function ($value) { return mb_convert_encoding($value, 'UTF-8', 'ISO-8859-1');}, $data);
                 $row = array_combine($header, $data); // Связываем заголовки с данными
                 $price = isset($row['PROD_BRPREIS'])

@@ -54,7 +54,7 @@ Le richieste possono trasmettere identità, indirizzi, contenuto/valori, riferim
 
 Il modulo può contattare DHL Shipping/Returns/Token/Location Finder/Tracking, Deutsche Post INTERNETMARKE/Tracking, Silbersaiten per PPL, Google Maps opzionale e posta/HP ePrint. La documentazione è locale.
 
-Il codice dichiara PrestaShop da `1.6` alla versione in esecuzione; il CHANGELOG cita PrestaShop 8 e 9. Non dichiara un intervallo PHP, pur registrando fix per 7.2 e 8.4. Il codice attuale non è compatibile con PHP 8.5 a causa della firma di `SoapClient::__doRequest()`. È necessario testare l'ambiente esatto.
+Il modulo è stato testato con PrestaShop 9.2.1 e PHP 8.5. La versione minima dichiarata è PrestaShop 1.6. Il modulo comunica con DHL e Deutsche Post tramite REST e non richiede l’estensione SOAP di PHP.
 
 ## Limiti importanti
 

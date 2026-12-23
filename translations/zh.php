@@ -16,3 +16,4 @@ $_MODULE['<{dhldp}prestashop>dhldp_8733e6e89ceb14fa145ecd35cc889262'] = 'DHL产�
 $_MODULE['<{dhldp}prestashop>dhldp_a66bb4465e147ff5288872fc5746c89d'] = '表格上有错误';
 $_MODULE['<{dhldp}prestashop>dhldp_cae971cce8843ea05b35bdaa849a0214'] = '在配置模块之前，您必须选择一家商店。';
 $_MODULE['<{dhldp}prestashop>order-list_27b0d838ac5d6ac64380f9acdb541f65'] = '其他服务';
+$_MODULE['<{dhldp}prestashop>dhldp_f5efa0dfb7d434633727273078a4d24a'] = '请核对 DHL 收件人地址。在街道栏填写街道和已确认的门牌号，地址补充栏仅填写其他投递信息。';

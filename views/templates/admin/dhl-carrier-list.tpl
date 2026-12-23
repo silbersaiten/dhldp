@@ -24,7 +24,7 @@
 				</td>
 				<td>
 					<input class="dhlc" id="dhlc_{$carrier['id_carrier']|escape:'htmlall':'UTF-8'}" type="checkbox" name="dhl_carriers[{$carrier['id_carrier']|escape:'htmlall':'UTF-8'}][carrier]" value="{$carrier['id_carrier']|escape:'htmlall':'UTF-8'}"
-							{if is_array($dhl_carriers) && in_array($carrier['id_carrier'], array_keys($dhl_carriers))} checked {/if}>
+							{if isset($dhl_carriers[$carrier['id_carrier']])} checked {/if}>
 				</td>
 				<td>
 					<select class="dhlcp" id="dhlcp_{$carrier['id_carrier']|escape:'htmlall':'UTF-8'}" name="dhl_carriers[{$carrier['id_carrier']|escape:'htmlall':'UTF-8'}][product]">

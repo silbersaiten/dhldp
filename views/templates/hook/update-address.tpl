@@ -183,12 +183,12 @@
                             <div class="form-group-flex">
                                 <label class="control-label col-lg-4"><sup>*</sup> {l s='Street name' mod='dhldp'}</label>
                                 <input class="form-control" type="text" name="address[{$address.id_order_carrier|escape:'htmlall':'UTF-8'}][street_name]"
-                                       value="{$address.street_name|escape:'htmlall':'UTF-8'}" maxlength="35"/>
+                                       value="{$address.street_name|escape:'htmlall':'UTF-8'}" maxlength="{if $address.domestic_country}50{else}35{/if}"/>
                             </div>
                             <div class="form-group-flex">
                                 <label class="control-label col-lg-4">{l s='Address addition' mod='dhldp'}</label>
                                 <input class="form-control" type="text" name="address[{$address.id_order_carrier|escape:'htmlall':'UTF-8'}][address_addition]"
-                                       value="{$address.address_addition|escape:'htmlall':'UTF-8'}" maxlength="35"/>
+                                       value="{$address.address_addition|escape:'htmlall':'UTF-8'}" maxlength="{if $address.domestic_country}50{else}35{/if}"/>
                             </div>
                             <div class="form-group-flex"{if !in_array($address.country_iso_code, ['BE', 'CZ', 'NL'])} style="display: none;"{/if}>
                                 <label class="control-label col-lg-4">{l s='Dispatching information' mod='dhldp'}</label>

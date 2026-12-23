@@ -518,7 +518,6 @@ class AdminDhldpSettingsDhlController extends ModuleAdminController
     public function displayFormDHLSettings()
     {
         $helper = new HelperForm();
-        $helper->required = false;
         $helper->id = null;
         $helper->currentIndex = $this->getAdminControllerLink($this->controller_name);
         $helper->table = 'DHLDP_dhl_configure';
@@ -1646,7 +1645,6 @@ class AdminDhldpSettingsDhlController extends ModuleAdminController
     public function displayFormInitDHLSettings()
     {
         $helper = new HelperForm();
-        $helper->required = false;
         $helper->id = Tab::getCurrentTabId();
         $helper->currentIndex = $this->getAdminControllerLink($this->controller_name, array('view' => 'init_dhl'));
         $helper->table = 'dhldp_ini_configure';

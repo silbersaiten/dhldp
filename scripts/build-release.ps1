@@ -84,6 +84,8 @@ New-Item -ItemType Directory -Force -Path $stageModule | Out-Null
 $excludedNames = @(
     ".git",
     ".github",
+    ".gitignore",
+    "scripts",
     ".idea",
     ".vscode",
     ".env",

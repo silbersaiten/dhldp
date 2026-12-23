@@ -35,6 +35,7 @@ class Order
 }
 class TestCookie
 {
+    public $dhldp_label_feedback_42;
     public $writes = 0;
     public function write() { ++$this->writes; }
 }
@@ -54,7 +55,6 @@ class TestDhlApi
     public $errors = array();
     public $confirmations = array('Shipment created');
     public function setApiVersionByIdShop($shop) {}
-    public function getDHLDeliveryAddress($id, $address, $order) { return array('countryISOCode' => 'DE'); }
     public function getDefinedProducts($code, $country, $shipper, $version) { return array('params' => array()); }
     public function getShipperCountry($shop) { return 'DE'; }
     public function getApiVersion() { return '2'; }
@@ -74,6 +74,7 @@ class OrderRedirectTestModule extends DhlDp
         $this->dhldp_api_rest = new TestDhlApi();
     }
     public function l($message) { return $message; }
+    public function getLabelRecipientAddress($order, $carrier, $address, $product) { return array('countryISOCode' => 'DE'); }
     public function getFormattedAddedDhlProducts($products, $to = '', $from = '', $version = '') { return array(array('code' => 'V01PAK')); }
     public function getFormattedAddedDhlProductsByDeliveryAddress($address, $shop = null) { return array(); }
     public function filterShipping($shipping, $shop) { return array(); }

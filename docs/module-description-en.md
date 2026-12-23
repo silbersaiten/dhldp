@@ -73,7 +73,7 @@ Runtime functions can contact DHL Parcel Shipping, Returns, token, Location Find
 
 ## Compatibility
 
-The module declares PrestaShop `1.6` as minimum and the currently executing PrestaShop version as maximum. Its changelog records compatibility work for PrestaShop 8 and 9. No formal PHP version range is declared; the changelog records fixes for PHP 7.2 and 8.4. The current code is not compatible with PHP 8.5 because of its `SoapClient::__doRequest()` method signature. The exact environment and contracted carrier products must be tested before production.
+The module was tested with PrestaShop 9.2.1 and PHP 8.5. The declared minimum is PrestaShop 1.6. Both DHL and Deutsche Post use REST. The module does not require the PHP SOAP extension.
 
 ## Important limitations
 

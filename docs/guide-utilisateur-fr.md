@@ -61,8 +61,7 @@ Pour les retours, copiez la participation de la position DHL Retoure concernée.
 
 ## Exigences et compatibilité
 
-- PrestaShop : le module déclare 1.6 comme minimum et la version en cours d'exécution comme maximum. Le CHANGELOG mentionne PrestaShop 8 et 9.
-- PHP : aucune plage formelle n'est déclarée. Des corrections concernent PHP 7.2 et 8.4. Le code actuel n'est pas compatible avec PHP 8.5 à cause de la signature `SoapClient::__doRequest()` ; utilisez une version compatible telle que PHP 8.4 jusqu'à adaptation.
+- Le module a été testé avec PrestaShop 9.2.1 et PHP 8.5. La version minimale déclarée est PrestaShop 1.6. Les échanges avec DHL et Deutsche Post passent par REST. Le module ne nécessite pas l’extension SOAP de PHP.
 - Environnement : HTTPS sortant, cURL, JSON et mbstring sont utilisés. `logs`, `pdfs` et `data` doivent être accessibles en écriture.
 - DHL : le pays expéditeur proposé est l'Allemagne (`DE`) et l'API d'expédition est fixée à `2.1`.
 - Comptes : le mode Live nécessite GKP et les produits contractuels ; INTERNETMARKE nécessite Portokasse.
@@ -114,7 +113,18 @@ Les jours proposés par DHL dépendent du code postal et de la date de remise pr
 6. Ouvrez le PDF et contrôlez expéditeur, destinataire, produit, format et numéro d'envoi.
 7. Vérifiez le suivi et que l'état ou l'e-mail configuré n'a été déclenché qu'une fois.
 
-Séparez toujours le numéro de la rue dans son champ. Une adresse combinée est une cause fréquente de rejet.
+### Numéro de rue pour DHL Paket National et DHL Kleinpaket
+
+Pour DHL Paket National (`V01PAK`) et DHL Kleinpaket (`V62KP`), le module vérifie les deux lignes des adresses de livraison ordinaires en Allemagne, pour les étiquettes individuelles comme pour les lots.
+
+- Rue en première ligne, numéro en deuxième ligne. Avec `Chausseestr.` en première ligne et uniquement `2a` en deuxième ligne, le module transmet `2a` à DHL comme numéro de rue.
+- Rue et numéro en première ligne, complément en deuxième ligne. Avec `Chausseestr. 2a` et `Hinterhaus, 2. OG` (bâtiment arrière, deuxième étage), le complément est imprimé sur une ligne distincte.
+
+**Quand l’administrateur doit vérifier l’adresse**
+
+Avec `Chausseestr.` et `2. OG`, seul l’étage est précisé. Avec `Chausseestr. 2a` et `14`, deux numéros sont possibles. Vérifiez aussi les adresses comme `Chausseestr.` suivie de `2a, Hinterhaus`. Un avertissement apparaît dans le bloc DHL avant la création de l’étiquette. Lors du traitement par lot, l’envoi concerné est ignoré et les envois valides sont traités.
+
+Vérifiez l’adresse et ouvrez les champs de l’adresse du destinataire DHL. Saisissez la rue et le numéro confirmé dans le champ de la rue, par exemple `Chausseestr. 2a`. Placez les autres précisions dans le complément d’adresse, par exemple `Hinterhaus`. Générez ensuite l’étiquette de cet envoi. La correction s’applique à l’étiquette.
 
 ## Services de livraison, douane et étiquettes de retour
 
@@ -140,7 +150,7 @@ Commencez par un petit lot. Le traitement groupé nécessite toujours des adress
 | GKP fonctionne mais pas le module | Confusion entre utilisateur personnel et système, ou mot de passe expiré | Employer les identifiants API ; l'utilisateur système ne se connecte pas à l'interface GKP. |
 | Aucune action DHL | Transporteur non associé dans cette boutique | Refaire l'association dans le contexte de la commande. |
 | Produit/participation refusé | Mauvaise partie du numéro | Sur 14 caractères : positions 11–12 = produit, 13–14 = participation. |
-| Adresse refusée | Numéro dans la rue, code postal ou pays incorrect | Séparer rue/numéro et contrôler le format du pays. |
+| Adresse refusée | Numéro manquant ou ambigu, code postal ou pays incorrect | Vérifiez le numéro, le code postal et le pays. Pour DHL Paket National et DHL Kleinpaket, consultez l’avertissement dans le bloc DHL. |
 | Poids/dimensions refusés | Valeur vide, nulle, conversion erronée ou limite dépassée | Contrôler poids et emballage ; conversion `1` pour kg ou `0.001` pour grammes. |
 | Export en échec | Description, valeur, origine ou code tarifaire manquant | Compléter chaque position ; le module valide 6, 8 ou 10 chiffres. |
 | Service indisponible | Produit, destination ou contrat non compatible | Retirer le service ou demander confirmation à DHL. |

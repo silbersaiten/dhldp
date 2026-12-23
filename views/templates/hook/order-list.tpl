@@ -53,6 +53,7 @@
                                 {l s='View order' mod='dhldp'}
                             </a>
                         </div>
+                        {include file="$self/views/templates/hook/domestic-address-warning.tpl"}
                         {if isset($dhl_warnings) && $dhl_warnings|@count}
 
                             <div class="alert alert-warning"><ul>
@@ -249,7 +250,7 @@
                                         <div class="row">
                                             <select id="dhl_product_code" name="carrier[{$order_line.id_order_carrier|escape:'html':'UTF-8'}][dhl_product_code]" class="fixed-width-lg" style="display: inline-block;">
                                                 {foreach from=$order_line.dhl_products key=product_index item=product_data}
-                                                    <option value="{$product_data.fullcode|escape:'html':'UTF-8'}"{if (isset($smarty.post.carrier[{$order_line.id_order_carrier|escape:'html':'UTF-8'}]['dhl_product_code'])) && ($smarty.post.carrier[{$order_line.id_order_carrier|escape:'html':'UTF-8'}]['dhl_product_code'] == $product_data.fullcode)} selected="selected"{elseif (isset($order_line.default_dhl_product_code) && $order_line.default_dhl_product_code == $product_data.fullcode)} selected="selected"{/if}>{$product_data.fullname|escape:'html':'UTF-8'}</option>
+                                                    <option value="{$product_data.fullcode|escape:'html':'UTF-8'}"{if $product_data.fullcode == $address.selected_label_product} selected="selected"{/if}>{$product_data.fullname|escape:'html':'UTF-8'}</option>
                                                 {/foreach}
                                             </select>
                                         </div>

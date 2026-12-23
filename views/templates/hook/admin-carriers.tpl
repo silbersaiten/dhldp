@@ -37,6 +37,7 @@
 
 
 
+			{include file="$self/views/templates/hook/domestic-address-warning.tpl"}
 			{if isset($dhl_errors) && $dhl_errors|@count}
 
 				<div class="alert alert-danger"><ul>
@@ -156,7 +157,7 @@
 
 										{if $label.shipment_date != '0000-00-00 00:00:00'}
 
-											{strftime('%Y-%m-%d', strtotime($label.shipment_date))}
+											{$label.shipment_date|truncate:10:'':true|escape:'htmlall':'UTF-8'}
 
 										{/if}
 
@@ -362,7 +363,7 @@
 
 										{foreach from=$dhl_products key=dhl_product_index item=dhl_product}
 
-											<option value="{$dhl_product.fullcode|escape:'htmlall':'UTF-8'}"{if isset($smarty.post.dhl_product_code) && $dhl_product.fullcode == $smarty.post.dhl_product_code} selected="selected"{elseif ((isset($carrier.default_dhl_product_code) && $dhl_product.fullcode == $carrier.default_dhl_product_code))} selected="selected"{elseif ((isset($last_label.product_code) && $dhl_product.fullcode == $last_label.product_code))} selected="selected"{/if}>{$dhl_product.fullname|escape:'htmlall':'UTF-8'}</option>
+											<option value="{$dhl_product.fullcode|escape:'htmlall':'UTF-8'}"{if $dhl_product.fullcode == $address.selected_label_product} selected="selected"{/if}>{$dhl_product.fullname|escape:'htmlall':'UTF-8'}</option>
 
 										{/foreach}
 

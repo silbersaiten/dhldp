@@ -61,8 +61,7 @@ Para devoluciones, copie la participación de la posición contractual DHL Retou
 
 ## Requisitos y compatibilidad
 
-- PrestaShop: el módulo declara 1.6 como mínimo y la versión de PrestaShop en ejecución como máximo. El CHANGELOG incluye cambios para PrestaShop 8 y 9.
-- PHP: no existe un intervalo formal. Se documentan correcciones para PHP 7.2 y 8.4. El código actual no es compatible con PHP 8.5 por la firma de `SoapClient::__doRequest()`; utilice una versión compatible como PHP 8.4 hasta que se adapte.
+- El módulo se ha probado con PrestaShop 9.2.1 y PHP 8.5. La versión mínima declarada es PrestaShop 1.6. La comunicación con DHL y Deutsche Post se realiza mediante REST. El módulo no requiere la extensión SOAP de PHP.
 - Entorno: se usan HTTPS saliente, cURL, JSON y mbstring. `logs`, `pdfs` y `data` deben permitir escritura.
 - DHL: el país remitente disponible es Alemania (`DE`) y la API de envíos está fijada en `2.1`.
 - Cuentas: Live necesita credenciales GKP y productos contratados; INTERNETMARKE necesita Portokasse.
@@ -114,7 +113,18 @@ DHL ofrece los días disponibles según el código postal y la fecha prevista de
 6. Abra el PDF y compruebe remitente, destinatario, producto, formato y número de envío.
 7. Confirme que el seguimiento se guardó y que el estado o correo configurado se ejecutó una sola vez.
 
-Separe siempre el número de la calle en su campo específico. Una dirección combinada es una causa frecuente de rechazo.
+### Número de la calle en DHL Paket National y DHL Kleinpaket
+
+Para DHL Paket National (`V01PAK`) y DHL Kleinpaket (`V62KP`), el módulo comprueba las dos líneas de las direcciones de entrega ordinarias en Alemania, tanto para etiquetas individuales como para lotes.
+
+- Calle en la primera línea y número en la segunda. Con `Chausseestr.` en la primera y solo `2a` en la segunda, el módulo envía `2a` a DHL como número de la calle.
+- Calle y número en la primera línea y complemento en la segunda. Con `Chausseestr. 2a` y `Hinterhaus, 2. OG` (edificio trasero, segunda planta), el complemento se imprime en su propia línea.
+
+**Cuándo debe revisar la dirección el administrador**
+
+Con `Chausseestr.` y `2. OG` se indica la planta, pero falta el número de la calle. Con `Chausseestr. 2a` y `14` hay dos números posibles. Revise también los casos como `Chausseestr.` con `2a, Hinterhaus` en la segunda línea. El bloque DHL muestra un aviso antes de generar la etiqueta. En un lote se omite ese envío y se procesan los envíos válidos.
+
+Verifique la dirección y abra los campos del destinatario en el bloque DHL. Introduzca la calle junto con el número confirmado en el campo de la calle, por ejemplo `Chausseestr. 2a`. Ponga las demás indicaciones en el complemento de dirección, por ejemplo `Hinterhaus`. Genere la etiqueta de ese envío. La corrección se aplica a la etiqueta.
 
 ## Servicios de entrega, aduanas y etiquetas de devolución
 
@@ -140,7 +150,7 @@ Empiece con pocos pedidos. El proceso masivo sigue necesitando direcciones, peso
 | Funciona GKP pero no el módulo | Se confundieron usuario personal y usuario de sistema, o caducó la contraseña | Use las credenciales previstas para API; el usuario de sistema no entra en la web de GKP. |
 | No aparece la acción DHL | El transportista no está asignado en esa tienda | Guarde de nuevo la asignación en el contexto del pedido. |
 | Producto/participación rechazados | Se tomó la parte equivocada del número | En los 14 caracteres, posiciones 11–12 = producto y 13–14 = participación. |
-| Dirección rechazada | Número unido a la calle, código postal o país no válido | Separe calle/número y revise el formato del destino. |
+| Dirección rechazada | Número ausente o ambiguo, código postal o país incorrecto | Compruebe el número, el código postal y el país. Para DHL Paket National y DHL Kleinpaket, revise el aviso del bloque DHL. |
 | Peso o dimensiones rechazados | Valor vacío, cero, conversión errónea o límite superado | Revise peso de productos y embalaje; conversión `1` para kg o `0.001` para gramos. |
 | Falla una exportación | Faltan descripción, valor, origen o arancel | Complete cada posición; la validación admite aranceles de 6, 8 o 10 dígitos. |
 | Servicio no disponible | No lo admite producto, destino o contrato | Retire el servicio o confirme la posición con DHL. |

@@ -1,6 +1,18 @@
 # DHL Deutschepost
 
 ## Changelog
+#### 3.2.23
+* Bulk label creation now shows validation errors beside the affected order. A skipped or rejected shipment can no longer display the previous shipment's confirmation.
+* Retained the local multilingual guides and direct links to Silbersaiten support and modules.
+
+#### 3.2.22
+* Tested on PrestaShop 9.2.1 with PHP 8.5. In the Hummingbird theme, delivery preferences and consent now appear next to the selected shipping method.
+* Updated tracking number storage, bulk PDF printing, REST clients and Deutsche Post CSV import for PHP 8.5.
+* Retired the unused SOAP classes. The module uses REST for DHL and Deutsche Post.
+
+#### 3.2.21
+* DHL Paket and DHL Kleinpaket recognise house numbers on the second address line for domestic German shipments. Single and bulk label forms flag addresses that need correction and retain delivery additions on the label.
+
 #### 3.2.20
 * Updated all six offline guides and module descriptions for checkout preferences, label services, returns and tracking. Documentation pages now show the module version used for the build.
 

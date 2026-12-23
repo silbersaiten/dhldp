@@ -78,7 +78,7 @@ class Configuration
     public static $values = array();
     public static $shops = array();
     public static function get($key, $id_lang = null, $id_group = null, $id_shop = null) {
-        if (isset(self::$shops[$id_shop][$key])) { return self::$shops[$id_shop][$key]; }
+        if ($id_shop !== null && isset(self::$shops[$id_shop][$key])) { return self::$shops[$id_shop][$key]; }
         return isset(self::$values[$key]) ? self::$values[$key] : 'test-credential-secret';
     }
     public static function updateValue($key, $value) { self::$values[$key] = $value; }
@@ -111,7 +111,9 @@ function tokenManagerFor($url)
     Configuration::$values = array('DHLDP_DHL_TOKEN_EXPIRY' => 0);
     $manager = new PrestaShop\Module\dhldp\classes\DHLTokenManager();
     $property = new ReflectionProperty($manager, 'tokenUrl');
-    $property->setAccessible(true);
+    if (PHP_VERSION_ID < 80100) {
+        $property->setAccessible(true);
+    }
     $property->setValue($manager, $url);
     return $manager;
 }

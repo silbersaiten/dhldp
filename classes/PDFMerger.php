@@ -62,32 +62,27 @@ class PDFMerger
             $filename = $file[0];
             $filepages = $file[1];
 
-            try {
-                $count = $fpdi->setSourceFile($filename);
+            $count = $fpdi->setSourceFile($filename);
 
-                //add the pages
-                if ($filepages == 'all') {
-                    for ($i = 1; $i <= $count; $i++) {
-                        $template = $fpdi->importPage($i);
-                        $size = $fpdi->getTemplateSize($template);
+            //add the pages
+            if ($filepages == 'all') {
+                for ($i = 1; $i <= $count; $i++) {
+                    $template = $fpdi->importPage($i);
+                    $size = $fpdi->getTemplateSize($template);
 
-                        $fpdi->AddPage(($size['w'] > $size['h'])?'L':'P', array($size['w'], $size['h']));
-                        $fpdi->useTemplate($template);
-                    }
-                } else {
-                    foreach ($filepages as $page) {
-                        if (!$template = $fpdi->importPage($page)) {
-                            throw new \Exception('Could not load page '.$page.' in PDF '.$filename.'. Check that the page exists.');
-                        }
-                        $size = $fpdi->getTemplateSize($template);
-
-                        $fpdi->AddPage(($size['w'] > $size['h'])?'L':'P', array($size['w'], $size['h']));
-                        $fpdi->useTemplate($template);
-                    }
+                    $fpdi->AddPage(($size['w'] > $size['h'])?'L':'P', array($size['w'], $size['h']));
+                    $fpdi->useTemplate($template);
                 }
-            } catch (\Exception $e) {
-//                throw new \Exception($e->getMessage());
-                dump($e);die;
+            } else {
+                foreach ($filepages as $page) {
+                    if (!$template = $fpdi->importPage($page)) {
+                        throw new \Exception('Could not load page '.$page.' in PDF '.$filename.'. Check that the page exists.');
+                    }
+                    $size = $fpdi->getTemplateSize($template);
+
+                    $fpdi->AddPage(($size['w'] > $size['h'])?'L':'P', array($size['w'], $size['h']));
+                    $fpdi->useTemplate($template);
+                }
             }
         }
 
@@ -96,17 +91,14 @@ class PDFMerger
 
         if ($mode == 'S') {
             return $fpdi->Output($outputpath, $mode);
-        } elseif($mode == 'F'){
-            $fpdi->Output($outputpath, $mode);
-            return true;
-        } else {
-            @ob_end_clean();
-            if ($fpdi->Output($outputpath, $mode)) {
-                return true;
-            } else {
-                throw new \Exception("Error outputting PDF to '$outputmode'.");
-            }
         }
+
+        if ($mode !== 'F' && ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        // TCPDF writes the PDF directly for download, browser and file output.
+        $fpdi->Output($outputpath, $mode);
+        return true;
     }
 
     public function switchMode($mode)

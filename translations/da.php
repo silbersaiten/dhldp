@@ -488,3 +488,4 @@ $_MODULE['<{dhldp}prestashop>update_address_24a08bfa4e358df36e277c0351bd7734'] =
 $_MODULE['<{dhldp}prestashop>update_address_da507d29cdc99c001742be00e4f07d54'] = 'Raumnummer';
 $_MODULE['<{dhldp}prestashop>update_address_764ad073cb3f7e9f3fa20efd70416bcf'] = 'Länder ISO Code';
 $_MODULE['<{dhldp}prestashop>update_address_77e281cba733e2ebad3dfb4759e1a1b6'] = 'Stadtteil';
+$_MODULE['<{dhldp}prestashop>dhldp_f5efa0dfb7d434633727273078a4d24a'] = 'Kontrollér DHL-modtagerens adresse. Indtast gaden og det bekræftede husnummer i gadefeltet. Brug kun anden adresselinje til supplerende leveringsoplysninger.';

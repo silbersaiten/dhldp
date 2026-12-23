@@ -63,8 +63,7 @@ Verwenden Sie für Retouren die Teilnahme der passenden DHL-Retoure-Vertragsposi
 
 ## Voraussetzungen und Kompatibilität
 
-- PrestaShop: Das Modul deklariert Version 1.6 als Minimum und die laufende PrestaShop-Version als Maximum. Das Changelog enthält Anpassungen für PrestaShop 8 und 9.
-- PHP: Ein formaler Bereich ist nicht deklariert. Im Changelog stehen Korrekturen für PHP 7.2 und 8.4. Der aktuelle Code ist wegen der Signatur von `SoapClient::__doRequest()` nicht mit PHP 8.5 kompatibel; verwenden Sie bis zu einer Anpassung eine unterstützte Version wie PHP 8.4.
+- Das Modul wurde mit PrestaShop 9.2.1 und PHP 8.5 getestet. Als Mindestversion ist PrestaShop 1.6 angegeben. DHL und Deutsche Post werden über REST angebunden. Das Modul benötigt keine PHP-Erweiterung für SOAP.
 - Laufzeit: Ausgehendes HTTPS, cURL, JSON und mbstring werden verwendet. Die Modulverzeichnisse `logs`, `pdfs` und `data` müssen beschreibbar sein.
 - DHL: Als Absenderland ist derzeit nur Deutschland (`DE`) verfügbar; die Versand-API-Version ist auf `2.1` festgelegt.
 - Konten: Für Live-DHL-Labels werden GKP-Zugangsdaten und freigeschaltete Produkte benötigt. INTERNETMARKE erfordert ein Portokasse-Konto.
@@ -116,7 +115,18 @@ Für den Liefertag zeigt das Modul die von DHL für die Postleitzahl und den gep
 6. Öffnen Sie das PDF und kontrollieren Sie Absender, Empfänger, Produkt, Format und Sendungsnummer.
 7. Prüfen Sie, ob die Sendungsnummer in der Bestellung steht und konfigurierte Status- oder E-Mail-Aktionen genau einmal ausgeführt wurden.
 
-Kommt die Empfängeranschrift als gemeinsame Straßenzeile an, trennen Sie die Hausnummer in das dafür vorgesehene Feld. Eine fehlende Trennung ist ein häufiger Ablehnungsgrund.
+### Hausnummer bei DHL Paket National und DHL Kleinpaket
+
+Für reguläre Empfängeradressen in Deutschland prüft das Modul bei DHL Paket National (`V01PAK`) und DHL Kleinpaket (`V62KP`) beide Adresszeilen. Das gilt für einzelne Versandlabels und für den Stapeldruck.
+
+- Straßenname in Zeile 1, Hausnummer in Zeile 2. Steht in Zeile 1 `Chausseestr.` und in Zeile 2 nur `2a`, erhält DHL `2a` als Hausnummer.
+- Straße und Hausnummer in Zeile 1, Adresszusatz in Zeile 2. Bei `Chausseestr. 2a` und `Hinterhaus, 2. OG` erscheint der Zusatz auf dem Label in einer eigenen Zeile.
+
+**Wann Sie die Adresse prüfen müssen**
+
+Bei `Chausseestr.` und `2. OG` fehlt die Hausnummer. Bei `Chausseestr. 2a` und `14` kommen zwei Hausnummern infrage. Auch `Chausseestr.` und `2a, Hinterhaus` erfordern eine Prüfung. Im DHL-Block erscheint vor der Labelerstellung ein Hinweis. Im Stapel wird die betroffene Sendung übersprungen. Gültige Sendungen werden weiterverarbeitet.
+
+Prüfen Sie die Anschrift und öffnen Sie die DHL-Empfängeradresse. Tragen Sie unter **Straßenname** die Straße mit der bestätigten Hausnummer ein, etwa `Chausseestr. 2a`. Unter **Adresszusatz** gehören nur weitere Zustellangaben, etwa `Hinterhaus`. Erzeugen Sie anschließend das Label für diese Sendung. Die Korrektur gilt für das Label.
 
 ## Zusatzservices, Zoll und Retourenlabels
 
@@ -143,7 +153,7 @@ Beginnen Sie mit wenigen Bestellungen. Die Stapelverarbeitung ersetzt keine gül
 | Anmeldung im Portal funktioniert, im Modul aber nicht | Persönlicher Portalbenutzer und API-Systembenutzer wurden verwechselt oder das Passwort ist abgelaufen | Die für die API vorgesehenen Daten verwenden. Ein Systembenutzer kann sich nicht an der Portaloberfläche anmelden. |
 | Keine DHL-Aktion in der Bestellung | Der PrestaShop-Versanddienst ist im aktuellen Shopkontext nicht zugeordnet | Zuordnung für Versanddienst und Shop neu speichern. |
 | Produkt oder Teilnahme wird abgelehnt | Falscher Teil der Abrechnungsnummer oder Produkt nicht im Vertrag | Bei 14 Zeichen Position 11–12 als Produkt wählen und Position 13–14 als Teilnahme eintragen. |
-| Anschrift wird abgelehnt | Hausnummer fehlt/steht in der Straße, PLZ oder Land ist ungültig | Straße und Hausnummer trennen und Ziellandformat prüfen. |
+| Anschrift wird abgelehnt | Hausnummer fehlt oder ist mehrdeutig, PLZ oder Land ist ungültig | Prüfen Sie Hausnummer, Postleitzahl und Zielland. Bei DHL Paket National und DHL Kleinpaket beachten Sie den Hinweis zur Empfängeradresse im DHL-Block. |
 | Gewicht oder Abmessungen werden abgelehnt | Wert leer, null, falsch umgerechnet oder über Produktgrenze | Produktgewichte, Verpackungsgewicht und Umrechnung prüfen (`1` für kg, `0,001` für Gramm). |
 | Exportsendung schlägt fehl | Beschreibung, Wert, Ursprung oder Zolltarifnummer fehlt | Jede Zollposition vervollständigen; das Modul akzeptiert 6-, 8- oder 10-stellige Zolltarifnummern. |
 | Zusatzservice ist nicht verfügbar | Produkt, Ziel oder Vertrag unterstützt ihn nicht | Service entfernen oder Vertragsposition durch DHL bestätigen lassen. |

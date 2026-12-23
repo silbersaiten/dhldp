@@ -654,3 +654,4 @@ $_MODULE['<{dhldp}prestashop>update-address_32e20907c5faa0e386c554d5d0062f29'] =
 $_MODULE['<{dhldp}prestashop>update-address_764ad073cb3f7e9f3fa20efd70416bcf'] = 'Länder-ISO-Code';
 $_MODULE['<{dhldp}prestashop>info_232b9c36344de349a43109254a0f3851'] = 'DHL Kunde werden';
 $_MODULE['<{dhldp}prestashop>dhldp_01b1d3fc4ccaf05a97eeebb17ee1bbe8'] = 'Bitte wählen Sie entweder einen Wunschnachbarn oder den Ausschluss der Nachbarschaftszustellung.';
+$_MODULE['<{dhldp}prestashop>dhldp_f5efa0dfb7d434633727273078a4d24a'] = 'Bitte prüfen Sie die DHL-Empfängeradresse. Tragen Sie Straße und bestätigte Hausnummer im Feld Straßenname ein. Im Feld Adresszusatz sollten nur weitere Zustellangaben stehen.';

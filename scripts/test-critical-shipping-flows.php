@@ -2,6 +2,7 @@
 /** Run with: php scripts/test-critical-shipping-flows.php (PDO SQLite). No DHL calls or e-mails. */
 define('_PS_VERSION_', '1.7.8.0');
 define('_DB_PREFIX_', 'test_');
+define('_PS_MAIL_DIR_', __DIR__);
 error_reporting(E_ALL & ~E_DEPRECATED);
 set_error_handler(function ($severity, $message, $file, $line) {
     if (error_reporting() & $severity) { throw new ErrorException($message, 0, $severity, $file, $line); }
@@ -9,6 +10,7 @@ set_error_handler(function ($severity, $message, $file, $line) {
 function checkFlow($ok, $message) { if (!$ok) { throw new RuntimeException($message); } }
 function pSql($value) { return str_replace("'", "''", $value); }
 class Module {}
+class Hook { public static function exec() { return array(); } }
 class Db
 {
     public $pdo;
@@ -58,7 +60,7 @@ class Configuration
     public static $values = array();
     public static $shops = array();
     public static function get($key, $lang = null, $group = null, $shop = null) {
-        if (isset(self::$shops[$shop][$key])) { return self::$shops[$shop][$key]; }
+        if ($shop !== null && isset(self::$shops[$shop][$key])) { return self::$shops[$shop][$key]; }
         return isset(self::$values[$key]) ? self::$values[$key] : false;
     }
 }
@@ -77,7 +79,14 @@ class Tools
 class OrderCarrier
 {
     public $id_order;
-    public function __construct($id) { $this->id_order = (int)Db::getInstance()->getValue('SELECT id_order FROM test_order_carrier WHERE id_order_carrier=' . (int)$id); }
+    public $id;
+    public $id_carrier = 1;
+    public $tracking_number;
+    public function update() {
+        return Db::getInstance()->pdo->prepare('UPDATE test_order_carrier SET tracking_number=? WHERE id_order_carrier=?')
+            ->execute(array($this->tracking_number, $this->id));
+    }
+    public function __construct($id) { $this->id = $id; $this->id_order = (int)Db::getInstance()->getValue('SELECT id_order FROM test_order_carrier WHERE id_order_carrier=' . (int)$id); }
 }
 class Order
 {
@@ -90,6 +99,7 @@ class Order
     public function __construct($id) { $this->id = $id; $this->id_shop = (int)Db::getInstance()->getValue('SELECT id_shop FROM test_orders WHERE id_order=' . (int)$id); }
     public function getCurrentOrderState() { return (object)array('id' => 3); }
     public function hasInvoice() { return false; }
+    public function getUniqReference() { return $this->reference; }
 }
 class Customer { public $firstname = 'Anna'; public $lastname = 'Mustermann'; public $email = 'test@example.test'; public function __construct($id) {} }
 class OrderState { public $id; public function __construct($id) { $this->id = $id; } }
@@ -129,7 +139,6 @@ class FlowModule extends DhlDp
     public function l($message) { return $message; }
     public function getLocalPath() { return $this->directory; }
     public function getPathUri() { return '/modules/dhldp/'; }
-    public function updateOrderCarrierWithTrackingNumber($id, $number) { return true; }
     public function updateOrderStatus($id, $called_by = null) { return true; }
     public function getCountriesIDsForRA($code = null) { return array('iso_code3' => $code === 'FR' ? 'FRA' : 'DEU'); }
 }
@@ -142,9 +151,9 @@ foreach (array('DHLDPLabel', 'DHLDPPackage') as $model) {
     $pdo->exec('CREATE TABLE test_' . $def['table'] . '(' . implode(',', $columns) . ')');
 }
 $pdo->exec('CREATE TABLE test_orders(id_order INTEGER, id_shop INTEGER)');
-$pdo->exec('CREATE TABLE test_order_carrier(id_order_carrier INTEGER, id_order INTEGER)');
+$pdo->exec('CREATE TABLE test_order_carrier(id_order_carrier INTEGER, id_order INTEGER, tracking_number TEXT)');
 $pdo->exec('INSERT INTO test_orders VALUES (1,1),(2,2)');
-$pdo->exec('INSERT INTO test_order_carrier VALUES (11,1),(22,2)');
+$pdo->exec('INSERT INTO test_order_carrier(id_order_carrier, id_order) VALUES (11,1),(22,2)');
 $pdo->exec("INSERT INTO test_dhldp_label(id_dhldp_label,id_order_carrier,shipment_number) VALUES (5,11,'FIRST'),(9,22,'SECOND')");
 $pdo->exec("INSERT INTO test_dhldp_package(id_dhldp_package,id_dhldp_label,shipment_number,last_track_delivery) VALUES (17,5,'FIRST',0),(31,9,'SECOND',NULL)");
 Configuration::$values = array('DHLDP_DHL_API_VERSION' => '2.1', 'DHLDP_DHL_MODE' => 1, 'DHLDP_DHL_LIVE_EKP' => '1234567890');
@@ -270,6 +279,16 @@ try {
     Mail::$messages = array();
     checkFlow(!$service->createReturnLabel(array('country' => array('countryISOCode' => 'DE')), 11, 'ORDER1', 50, 1), 'Invalid online-return PDF accepted');
     checkFlow($api->errors && !Mail::$messages && Db::getInstance()->getValue("SELECT COUNT(*) FROM test_dhldp_label WHERE shipment_number='RET-INVALID'") == 0, 'Invalid return PDF stored or sent');
+
+    // Modern PrestaShop orders have no shipping_number property.
+    Configuration::$values['DHLDP_DHL_INTRANSIT_MAIL'] = 1;
+    foreach (array('updateOrderCarrierWithTrackingNumber', 'updateDPOrderCarrierWithTrackingNumber') as $index => $method) {
+        $number = 'TRACK' . $index;
+        Mail::$messages = array();
+        checkFlow($module->$method(11, $number), 'Tracking number update failed');
+        checkFlow(Db::getInstance()->getValue('SELECT tracking_number FROM test_order_carrier WHERE id_order_carrier=11') === $number, 'Tracking number not persisted on the carrier');
+        checkFlow(Mail::$messages[0][3]['{shipping_number}'] === $number, 'Tracking number missing from the in-transit email');
+    }
     echo "Critical shipping flow checks passed (SQLite persistence, tracking, return PDFs and mail attachments).\n";
 } finally {
     foreach (glob($directory . 'pdfs/*') as $file) { unlink($file); }

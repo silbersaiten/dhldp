@@ -61,8 +61,7 @@ Per i resi usa la partecipazione della relativa posizione DHL Retoure. `01` è c
 
 ## Requisiti e compatibilità
 
-- PrestaShop: il modulo dichiara 1.6 come minimo e la versione in esecuzione come massimo. Il CHANGELOG include modifiche per PrestaShop 8 e 9.
-- PHP: non è dichiarato un intervallo formale. Sono documentate correzioni per PHP 7.2 e 8.4. Il codice attuale non è compatibile con PHP 8.5 a causa della firma `SoapClient::__doRequest()`; usa una versione compatibile come PHP 8.4 fino all'adeguamento.
+- Il modulo è stato testato con PrestaShop 9.2.1 e PHP 8.5. La versione minima dichiarata è PrestaShop 1.6. Il modulo comunica con DHL e Deutsche Post tramite REST e non richiede l’estensione SOAP di PHP.
 - Ambiente: usa HTTPS in uscita, cURL, JSON e mbstring; `logs`, `pdfs` e `data` devono essere scrivibili.
 - DHL: il paese mittente è attualmente solo Germania (`DE`) e l'API di spedizione è fissata a `2.1`.
 - Account: Live richiede credenziali GKP e prodotti contrattuali; INTERNETMARKE richiede Portokasse.
@@ -114,7 +113,18 @@ DHL propone i giorni disponibili in base al CAP e alla data prevista di affidame
 6. Apri il PDF e controlla mittente, destinatario, prodotto, formato e numero spedizione.
 7. Verifica il tracking e che stato o e-mail siano stati eseguiti una sola volta.
 
-Separa sempre il civico dalla via. Una riga combinata è una causa frequente di rifiuto.
+### Numero civico per DHL Paket National e DHL Kleinpaket
+
+Per DHL Paket National (`V01PAK`) e DHL Kleinpaket (`V62KP`), il modulo controlla entrambe le righe degli indirizzi di consegna ordinari in Germania, sia per le etichette singole sia per quelle generate in blocco.
+
+- Via sulla prima riga e numero civico sulla seconda. Con `Chausseestr.` sulla prima riga e solo `2a` sulla seconda, il modulo invia `2a` a DHL come numero civico.
+- Via e civico sulla prima riga, dettagli di consegna sulla seconda. Con `Chausseestr. 2a` e `Hinterhaus, 2. OG` (edificio sul retro, secondo piano), i dettagli vengono stampati su una riga separata.
+
+**Quando l’amministratore deve verificare l’indirizzo**
+
+Con `Chausseestr.` e `2. OG` è indicato il piano ma manca il civico. Con `Chausseestr. 2a` e `14` i numeri possibili sono due. Verifica anche casi come `Chausseestr.` seguito da `2a, Hinterhaus`. Il riquadro DHL mostra un avviso prima della creazione dell’etichetta. Durante la generazione in blocco, il modulo salta la spedizione interessata e prosegue con quelle valide.
+
+Verifica l’indirizzo e apri i campi del destinatario DHL. Inserisci la via con il civico confermato nel campo della via, per esempio `Chausseestr. 2a`. Inserisci le altre indicazioni nel complemento di indirizzo, per esempio `Hinterhaus`. Genera quindi l’etichetta della spedizione. La correzione si applica all’etichetta.
 
 ## Servizi di consegna, dogana ed etichette di reso
 
@@ -140,7 +150,7 @@ Inizia con pochi ordini. Il processo massivo richiede comunque indirizzi, pesi e
 | Il portale funziona, il modulo no | Confusione fra utente personale e di sistema, o password scaduta | Usa le credenziali API; l'utente di sistema non accede al web GKP. |
 | Nessuna azione DHL | Corriere non associato nel negozio | Salva l'associazione nel contesto dell'ordine. |
 | Prodotto/partecipazione rifiutati | Parte sbagliata del numero | Nei 14 caratteri: posizioni 11–12 = prodotto, 13–14 = partecipazione. |
-| Indirizzo rifiutato | Civico nella via, CAP o paese errato | Separa via/civico e verifica il formato del paese. |
+| Indirizzo rifiutato | Civico mancante o ambiguo, CAP o paese errato | Controlla civico, CAP e paese. Per DHL Paket National e DHL Kleinpaket verifica l’avviso nel riquadro DHL. |
 | Peso/dimensioni rifiutati | Vuoto, zero, conversione errata o limite | Controlla pesi e imballo; `1` per kg o `0.001` per grammi. |
 | Esportazione fallita | Mancano descrizione, valore, origine o tariffa | Completa ogni posizione; il modulo convalida 6, 8 o 10 cifre. |
 | Servizio non disponibile | Prodotto, destinazione o contratto non lo supportano | Rimuovilo o chiedi conferma a DHL. |

@@ -14,64 +14,23 @@ var dhldp_private = {
 
 
     initAction: function() {
-        var self = this;
-
-        if ($('.delivery_option_radio:checked').length) {
-            var el = '.delivery_option_radio:checked';
-        } else {
-            var el = 'input[name^="delivery_option"]:checked';
+        var carrier = $('.delivery_option_radio:checked').first();
+        if (!carrier.length) {
+            carrier = $('input[name^="delivery_option"]:checked').first();
         }
-        if ($(el).length > 0) {
-            var aval = $(el).val().split(',');
-            if (aval.length > 0 && $.isArray(dhldp_carriers)) {
-                if ($.inArray(parseInt(aval[0]), dhldp_carriers) != -1) {
-                    $(document).scrollTop($(".dhldp_permission_private").offset().top);
-                    $('.dhldp_permission_private').slideDown('fast');
-                } else {
-                    $('.dhldp_permission_private').slideUp('fast');
-                }
-            } else {
-                $('.dhldp_permission_private').slideUp('fast');
-            }
+        var consent = $('.dhldp_permission_private');
+        var list = carrier.closest('.delivery-options__list, .delivery-options, .delivery_options_address');
+        if (list.length && !consent.parent().is(list.parent())) {
+            consent.insertAfter(list);
         }
+        var id = carrier.length ? parseInt(carrier.val().split(',')[0], 10) : 0;
+        consent.toggle(Array.isArray(dhldp_carriers) && $.inArray(id, dhldp_carriers) !== -1);
     },
     init: function() {
         var self = this;
-
-        if ($('.delivery-options').length)
-            $('.dhldp_permission_private').insertAfter('.delivery-options');
-
-        if ($('.delivery_options_address').length)
-            $('.dhldp_permission_private').insertAfter('.delivery_options_address');
-
         self.initAction();
-
-        if ($(".delivery_options").length) {
-            var el_parent = document;
-        } else {
-            var el_parent = ".delivery-options";
-        }
-
-        if ($(".delivery_option_radio").length) {
-            var el = ".delivery_option_radio";
-        } else {
-            var el = 'input[name^="delivery_option"]';
-        }
-
-        $(el_parent).on('click', el, function(e){
-            if ($(this).prop("checked")) {
-                var aval = $(this).val().split(',');
-                if (aval.length > 0 && $.isArray(dhldp_carriers)) {
-                    if ($.inArray(parseInt(aval[0]), dhldp_carriers) != -1) {
-                        $(document).scrollTop($(".dhldp_permission_private").offset().top);
-                        $('.dhldp_permission_private').slideDown('fast');
-                    } else {
-                        $('.dhldp_permission_private').slideUp('fast');
-                    }
-                } else {
-                    $('.dhldp_permission_private').slideUp('fast');
-                }
-            }
+        $(document).on('change', '.delivery_option_radio, input[name^="delivery_option"]', function() {
+            self.initAction();
         });
 
         self.getPermission();
@@ -106,7 +65,7 @@ var dhldp_private = {
             async: true,
             data: "action=getprivate",
             success: function(data) {
-                if (typeof data.permission != undefined) {
+                if (data && typeof data.permission !== 'undefined') {
                     if (data.permission == 1) {
                         $('input[name="dhldp_permission_private"]').prop('checked', true);
                     } else {

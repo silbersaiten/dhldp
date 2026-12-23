@@ -510,3 +510,4 @@ $_MODULE['<{dhldp}prestashop>update_address_ed19828a6564d394777c2624630ddef3'] =
 $_MODULE['<{dhldp}prestashop>update_address_f73f968366a453703a8a4309874c3917'] = 'Kommunikations Handynummer';
 $_MODULE['<{dhldp}prestashop>update_address_fe66abce284ec8589e7d791185b5c442'] = 'Telefonnummer';
 $_MODULE['<{dhldp}prestashop>info_232b9c36344de349a43109254a0f3851'] = 'Diventa cliente business DHL';
+$_MODULE['<{dhldp}prestashop>dhldp_f5efa0dfb7d434633727273078a4d24a'] = 'Verificare l’indirizzo del destinatario DHL. Inserire la via e il numero civico confermato nel campo della via. Riservare la seconda riga alle indicazioni di consegna.';

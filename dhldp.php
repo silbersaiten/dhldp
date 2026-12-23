@@ -7,7 +7,7 @@
  * @license   See joined file licence.txt
  * @category  Module
  * @support   silbersaiten <support@silbersaiten.de>
- * @version   3.2.20
+ * @version   3.2.23
  * @link      https://www.silbersaiten.de
  */
 
@@ -16,6 +16,7 @@ if (!defined('_PS_VERSION_')) {
 }
 
 require_once(dirname(__FILE__) . '/classes/DHLDPApiRest.php');
+require_once(dirname(__FILE__) . '/classes/DHLDPDomesticAddress.php');
 require_once(dirname(__FILE__) . '/classes/DHLDPLabel.php');
 require_once(dirname(__FILE__) . '/classes/DHLDPPackage.php');
 require_once(dirname(__FILE__) . '/classes/DHLDPOrder.php');
@@ -47,7 +48,7 @@ class DhlDp extends Module
     {
         $this->name = 'dhldp';
         $this->tab = 'shipping_logistics';
-        $this->version = '3.2.20';
+        $this->version = '3.2.23';
         $this->author = 'Silbersaiten';
         $this->module_key = '96d5521c4c1259e8e87786597735aa4e';
         $this->need_instance = 0;
@@ -1103,7 +1104,7 @@ class DhlDp extends Module
                     $this->context->controller->addJS($this->_path . 'views/js/private.js');
                     $this->context->controller->addCSS($this->_path . 'views/css/private.css');
                 } else {
-                    $this->context->controller->registerJavascript('dhl_private', 'modules/' . $this->name . '/views/js/private.js', array('position' => 'bottom', 'priority' => 100));
+                    $this->context->controller->registerJavascript('dhl_private', 'modules/' . $this->name . '/views/js/private.js', array('position' => 'bottom', 'priority' => 100, 'attributes' => 'defer', 'version' => $this->version));
                     $this->context->controller->registerStylesheet('dhl_private', 'modules/' . $this->name . '/views/css/private.css', array('media' => 'all', 'priority' => 150));
                 }
             }
@@ -1231,7 +1232,7 @@ class DhlDp extends Module
                     array(
                         'js_dhldp_path' => $this->getPathUri(),
                         'js_dhldp_carriers' => $ids_dhl,
-                        'dhl_permission_private' => DHLDPOrder::hasPermissionForTransferring($cart->id)
+                        'dhldp_permission_private' => DHLDPOrder::hasPermissionForTransferring($cart->id)
                     )
                 );
                 if (version_compare(_PS_VERSION_, '1.7', '>=') || version_compare(_PS_VERSION_, '1.6', '<')) {
@@ -1725,18 +1726,13 @@ class DhlDp extends Module
             $id_address = (int)Tools::getValue('id_address');
             $product_code = Tools::getValue('dhl_product_code');
             $id_order_carrier = (int)Tools::getValue('id_order_carrier');
-            $address_input = Tools::getValue('address');
             $addit_services_input = Tools::getValue('addit_services');
             $export_docs_input = Tools::getValue('export_docs');
             $with_warning = (bool)self::getConfig('DHL_LABEL_IGNORE_WARNING', $order->id_shop);
             $dhl_label_validation = $with_warning ? true : Tools::getValue('validation_of_dhl_label_creation');
 
 
-            $receiver_address = $this->dhldp_api_rest->getDHLDeliveryAddress(
-                $id_address,
-                isset($address_input[$id_order_carrier]) ? $address_input[$id_order_carrier] : false,
-                $order
-            );
+            $receiver_address = $this->getLabelRecipientAddress($order, $id_order_carrier, $id_address, $product_code);
 
             $formatted_products = $this->getFormattedAddedDhlProducts(array($product_code));
             if (is_array($formatted_products[0])) {
@@ -1779,6 +1775,8 @@ class DhlDp extends Module
                 $dhl_errors[] = $this->l('Please select product.');
             } elseif ($formatted_product == false) {
                 $dhl_errors[] = $this->l('This product is not added in list.');
+            } elseif ($receiver_address === false) {
+                $dhl_errors[] = $this->getDomesticAddressWarning();
             } elseif (isset($product_def['export_documents']) && !isset($export_docs_input[$id_order_carrier])) {
                 $dhl_errors[] = $this->l('No data of export document.');
             } elseif (isset($product_def['export_documents']) && (!isset($export_docs_input[$id_order_carrier]['exportType']) || ($export_docs_input[$id_order_carrier]['exportType'] == '') || ($this->getExportTypeOptions($export_docs_input[$id_order_carrier]['exportType']) === false))) {
@@ -1934,7 +1932,13 @@ class DhlDp extends Module
                         $order,
                         $shipping_item['id_order_carrier'],
                         $order->id_address_delivery,
-                        $perm_c
+                        $perm_c,
+                        $this->getLabelFormProduct(
+                            $dhl_products,
+                            (int)Tools::getValue('id_order_carrier') === (int)$shipping_item['id_order_carrier'] ? Tools::getValue('dhl_product_code') : '',
+                            $shipping_item['default_dhl_product_code'],
+                            isset($last_label['product_code']) ? $last_label['product_code'] : ''
+                        )
                     )
                 );
 
@@ -1994,7 +1998,38 @@ class DhlDp extends Module
         return $weight;
     }
 
-    public function getTemplateVarsForUpdateAddress($order, $id_order_carrier, $id_address_delivery, $perm_c)
+    protected function getDomesticAddressWarning()
+    {
+        return $this->l('Check the DHL recipient address. Enter the street and confirmed house number in the street field. Keep only delivery details in the address addition.');
+    }
+
+    private function getLabelFormProduct($products, $posted, $default, $previous = '')
+    {
+        $codes = array_column((array)$products, 'fullcode');
+        foreach (array($posted, $default, $previous) as $code) {
+            if (in_array($code, $codes, true)) {
+                return $code;
+            }
+        }
+        return isset($codes[0]) ? $codes[0] : '';
+    }
+
+    protected function getLabelRecipientAddress($order, $id_order_carrier, $id_address, $product_code)
+    {
+        $permission = DHLDPOrder::getPermissionForTransferring($order->id_cart);
+        $fields = $this->getTemplateVarsForUpdateAddress($order, $id_order_carrier, $id_address, $permission, $product_code);
+        if ($fields['review_domestic_address']) {
+            return false;
+        }
+        $recipient = $this->dhldp_api_rest->getDHLDeliveryAddress($fields['delivery_address']->id, $fields, $order->id_shop);
+        if (is_array($fields['domestic_address'])) {
+            unset($recipient['name3']);
+            $recipient = array_replace($recipient, $fields['domestic_address']);
+        }
+        return $recipient;
+    }
+
+    public function getTemplateVarsForUpdateAddress($order, $id_order_carrier, $id_address_delivery, $perm_c, $product_code = '')
     {
         $conf_private = self::getConfig('DHL_CONFIRMATION_PRIVATE', $order->id_shop);
         $oc = new OrderCarrier((int)$id_order_carrier);
@@ -2026,7 +2061,28 @@ class DhlDp extends Module
         $addresses_input = Tools::getValue('address');
         $address_input = isset($addresses_input[$id_order_carrier]) ? $addresses_input[$id_order_carrier] : array();
 
+        $source = isset($norm_address['Address']) ? $norm_address['Address'] : array();
+        $street = isset($address_input['street_name']) ? $address_input['street_name'] : (isset($source['streetName']) ? $source['streetName'] : '');
+        $addition = isset($address_input['address_addition']) ? $address_input['address_addition'] : (isset($source['addressAddition']) ? $source['addressAddition'] : '');
+        $address_type = isset($address_input['address_type']) ? $address_input['address_type'] : (isset($norm_address['Packstation']) ? 'ps' : (isset($norm_address['Postfiliale']) ? 'pf' : 're'));
+        if (!in_array($address_type, array('ps', 'pf'), true)) {
+            $address_type = 're';
+        }
+        $domestic = isset($norm_address['Address']['Origin']['countryISOCode'])
+            && $norm_address['Address']['Origin']['countryISOCode'] === 'DE' && self::getConfig('DHL_COUNTRY', $order->id_shop) === 'DE';
+        $domestic_address = null;
+        if ($domestic && $address_type === 're' && in_array(explode(':', $product_code)[0], DHLDPDomesticAddress::PRODUCTS, true)) {
+            $domestic_address = DHLDPDomesticAddress::resolve($street, $addition);
+        }
+
         return array(
+            'domestic_country' => $domestic,
+            'domestic_products' => implode(' ', DHLDPDomesticAddress::PRODUCTS),
+            'selected_label_product' => $product_code,
+            'house_number_pattern' => DHLDPDomesticAddress::HOUSE_NUMBER,
+            'domestic_address' => $domestic_address,
+            'review_domestic_address' => $domestic_address === false,
+            'domestic_address_warning' => $this->getDomesticAddressWarning(),
             'id_order_carrier' => $id_order_carrier,
             'delivery_address' => $delivery_address,
             'delivery_country' => Country::getNameById(
@@ -2038,7 +2094,7 @@ class DhlDp extends Module
             'name1' => isset($address_input['name1']) ? $address_input['name1'] : (isset($norm_address['name1']) ? $norm_address['name1'] : ''),
             'name2' => isset($address_input['name2']) ? $address_input['name2'] : (isset($norm_address['name2']) ? $norm_address['name2'] : ''),
             'name3' => isset($address_input['name3']) ? $address_input['name3'] : (isset($norm_address['name3']) ? $norm_address['name3'] : ''),
-            'address_type' => isset($address_input['address_type']) ? $address_input['address_type'] : (isset($norm_address['Packstation']) ? 'ps' : (isset($norm_address['Postfiliale']) ? 'pf' : 're')),
+            'address_type' => $address_type,
             'ps_packstation_number' => isset($address_input['ps_packstation_number']) ? $address_input['ps_packstation_number'] : (isset($norm_address['Packstation']['PackstationNumber']) ? $norm_address['Packstation']['PackstationNumber'] : ''),
             'ps_post_number' => isset($address_input['ps_post_number']) ? $address_input['ps_post_number'] : (isset($norm_address['Packstation']['PostNumber']) ? $norm_address['Packstation']['PostNumber'] : ''),
             'ps_zip' => isset($address_input['ps_zip']) ? $address_input['ps_zip'] : (isset($norm_address['Packstation']['Zip']) ? $norm_address['Packstation']['Zip'] : ''),
@@ -2047,8 +2103,8 @@ class DhlDp extends Module
             'pf_post_number' => isset($address_input['pf_post_number']) ? $address_input['pf_post_number'] : (isset($norm_address['Postfiliale']['PostNumber']) ? $norm_address['Postfiliale']['PostNumber'] : ''),
             'pf_zip' => isset($address_input['pf_zip']) ? $address_input['pf_zip'] : (isset($norm_address['Postfiliale']['Zip']) ? $norm_address['Postfiliale']['Zip'] : ''),
             'pf_city' => isset($address_input['pf_city']) ? $address_input['pf_city'] : (isset($norm_address['Postfiliale']['City']) ? $norm_address['Postfiliale']['City'] : ''),
-            'street_name' => isset($address_input['street_name']) ? $address_input['street_name'] : (isset($norm_address['Address']['streetName']) ? $norm_address['Address']['streetName'] : ''),
-            'address_addition' => isset($address_input['address_addition']) ? $address_input['address_addition'] : (isset($norm_address['Address']['addressAddition']) ? $norm_address['Address']['addressAddition'] : ''),
+            'street_name' => $street,
+            'address_addition' => $addition,
             'dispatching_information' => isset($address_input['dispatching_information']) ? $address_input['dispatching_information'] : (isset($norm_address['Address']['dispatchingInformation']) ? $norm_address['Address']['dispatchingInformation'] : ''),
             'zip' => isset($address_input['zip']) ? $address_input['zip'] : (isset($zip) ? $zip : ''),
             'country_iso_code' => isset($address_input['country_iso_code']) ? $address_input['country_iso_code'] : (isset($norm_address['Address']['Origin']['countryISOCode']) ? $norm_address['Address']['Origin']['countryISOCode'] : ''),
@@ -2443,8 +2499,11 @@ class DhlDp extends Module
 
         if (Validate::isLoadedObject($order_carrier)) {
             $order = new Order((int)$order_carrier->id_order);
-            $order->shipping_number = $tracking_number;
-            $order->update();
+            // Older PrestaShop versions also store the number on the order itself.
+            if (property_exists($order, 'shipping_number')) {
+                $order->shipping_number = $tracking_number;
+                $order->update();
+            }
             $order_carrier->tracking_number = $tracking_number;
 
             if ($order_carrier->update()) {
@@ -2467,7 +2526,7 @@ class DhlDp extends Module
                         '{firstname}' => $customer->firstname,
                         '{lastname}' => $customer->lastname,
                         '{id_order}' => $order->id,
-                        '{shipping_number}' => $order->shipping_number,
+                        '{shipping_number}' => $tracking_number,
                         '{order_name}' => $order->getUniqReference()
                     );
 
@@ -2547,6 +2606,7 @@ class DhlDp extends Module
                 $this->context->controller->addJS($this->_path . 'views/js/popper.min.js');
             }
             $this->context->controller->addJS($this->_path . 'views/js/admin_order.js');
+            $this->context->controller->addJS($this->_path . 'views/js/domestic-address.js');
             $this->context->controller->addJS($this->_path . 'views/js/dp-admin-order.js');
             $this->context->controller->addCSS($this->_path . 'views/css/admin_order.css');
             $this->context->controller->addJS($this->_path . 'views/js/jquery.maxlength.min.js');
@@ -2555,6 +2615,7 @@ class DhlDp extends Module
                 $this->context->controller->addCSS($this->_path . 'views/css/admin_order_17.css');
             }
         } elseif (Tools::getValue('configure') == $this->name && Tools::getValue('view') == 'generateLabels') {
+            $this->context->controller->addJS($this->_path . 'views/js/domestic-address.js');
             $this->context->controller->addCSS($this->_path . 'views/css/admin.css');
             $this->context->controller->addJS($this->_path . 'views/js/jquery.maxlength.min.js');
             if (!$this->is177) {
@@ -2779,12 +2840,12 @@ class DhlDp extends Module
             return false;
         }
 
-        $address_input = Tools::getValue('address');
         $addit_services_input = Tools::getValue('addit_services');
         $export_docs_input = Tools::getValue('export_docs');
 
         foreach ($collection as $id_order_carrier => $c) {
-            $api_errors = null;
+            $product_def = false;
+            $result = false;
             $order_errors = array();
             $order_confirmations = array();
             $order_warnings = array();
@@ -2792,7 +2853,13 @@ class DhlDp extends Module
             if (!Validate::isUnsignedId($c['id_order_carrier']) ||
                 !Validate::isLoadedObject($order_carrier = new OrderCarrier((int)$c['id_order_carrier'])) ||
                 !Validate::isLoadedObject($order = new Order((int)$order_carrier->id_order))) {
-                $order_errors[] = $this->l('Invalid order carrier');
+                $orders_errors[$c['order_id']] = array($this->l('Invalid order carrier'));
+                $error_order_line[] = $c['order_id'];
+                continue;
+            }
+            // Retrying a partially corrected batch must not purchase a second label.
+            if ($this->getLastNonReturnLabelData($order_carrier->id)) {
+                continue;
             }
             if (!Validate::isUnsignedId($c['id_carrier'])) {
                 $order_errors[] = $this->l('Invalid carrier id');
@@ -2814,14 +2881,16 @@ class DhlDp extends Module
             }
 
             $this->dhldp_api_rest->setApiVersionByIdShop($order->id_shop);
-            $receiver_address = $this->dhldp_api_rest->getDHLDeliveryAddress(
-                $c['id_address'],
-                isset($address_input[$id_order_carrier]) ? $address_input[$id_order_carrier] : false,
-                $order
-            );
+            $receiver_address = $this->getLabelRecipientAddress($order, $id_order_carrier, $c['id_address'], $c['dhl_product_code']);
+            if ($receiver_address === false) {
+                $orders_errors[$c['order_id']] = array($this->getDomesticAddressWarning());
+                $error_order_line[] = $c['order_id'];
+                $general_errors[] = sprintf($this->l('Order #%s :'), $c['order_id']) . ' ' . $this->getDomesticAddressWarning();
+                continue;
+            }
 
             $formatted_products = $this->getFormattedAddedDhlProducts(array($c['dhl_product_code']));
-            if (is_array($formatted_products[0])) {
+            if (isset($formatted_products[0]) && is_array($formatted_products[0])) {
                 $aproduct_code = explode(':', $c['dhl_product_code']);
                 $product_def = $this->dhldp_api_rest->getDefinedProducts(
                     $aproduct_code[0],
@@ -2888,7 +2957,7 @@ class DhlDp extends Module
             if (isset($product_def['export_documents']) && (!isset($export_docs_input[$id_order_carrier]['additionalFee']) || ($export_docs_input[$id_order_carrier]['additionalFee'] == ''))) {
                 $order_errors[] = $this->l('Please enter Additional custom fees in export document.');
             }
-            if (isset($product_def['export_documents']) && ($export_docs_errors = $this->isValidExportDocPositions($export_docs_input[$id_order_carrier])) != false) {
+            if (isset($product_def['export_documents'], $export_docs_input[$id_order_carrier]) && ($export_docs_errors = $this->isValidExportDocPositions($export_docs_input[$id_order_carrier])) != false) {
                 foreach ($export_docs_errors as $errors) {
                     $order_errors[] = $errors;
                 }
@@ -2919,6 +2988,11 @@ class DhlDp extends Module
                     $shipmentReference = str_pad($shipmentReference, 8, '0', STR_PAD_LEFT);
                 }
 
+                // Some failures happen before the client resets its last response.
+                $this->dhldp_api_rest->errors = array();
+                $this->dhldp_api_rest->warnings = array();
+                $this->dhldp_api_rest->confirmations = array();
+                $this->dhldp_api_rest->responseMessages = array();
                 $result = $this->createDhlDeliveryLabel(
                     $receiver_address,
                     $c['dhl_product_code'],
@@ -2941,7 +3015,7 @@ class DhlDp extends Module
                     if ($has_api_errors) {
                         $order_errors = array_merge($order_errors, $api_errors);
                     } elseif ($has_warnings) {
-//                        $this->context->smarty->assign('warnings_title', $this->l('THE SHIPPING LABEL WAS CREATED WITH WARNINGS'));
+                        $order_warnings = $this->dhldp_api_rest->warnings;
                     } else {
                         $api_errors = array_merge(array(sprintf(
                                 $this->l('Order #%s :'),
@@ -2969,13 +3043,12 @@ class DhlDp extends Module
                 $error_order_line[] = $c['order_id'];
             }
 
-            // Always assign relevant errors, warnings and confirmations from the API
-            if (!isset($api_errors)) {
-                $api_errors = $this->getRestErrors();
-            }
-            $orders_errors[$c['order_id']] = $api_errors;
-            $orders_confirmations[$c['order_id']] = $this->dhldp_api_rest->confirmations;
-            $orders_warnings[$c['order_id']] = $this->dhldp_api_rest->warnings;
+            // Local validation can reject an order before the shared REST client
+            // runs. In that case its messages belong to the previous order.
+            $orders_errors[$c['order_id']] = $order_errors;
+            $orders_confirmations[$c['order_id']] = $result
+                ? ($this->dhldp_api_rest->confirmations ?: $order_confirmations) : array();
+            $orders_warnings[$c['order_id']] = $order_warnings;
 
             // Let's add a general error message if there were any.
             if (count($order_errors) > 0) {
@@ -3227,7 +3300,12 @@ class DhlDp extends Module
                     $order_obj,
                     $order['id_order_carrier'],
                     $order['id_address_delivery'],
-                    $perm_c
+                    $perm_c,
+                    $this->getLabelFormProduct(
+                        $order['dhl_products'],
+                        isset($carrier_input[$order['id_order_carrier']]['dhl_product_code']) ? $carrier_input[$order['id_order_carrier']]['dhl_product_code'] : '',
+                        $order['default_dhl_product_code']
+                    )
                 );
                 $order['addit_services'] = $this->getTemplateVarsForAdditServices(
                     $order_obj,
@@ -3726,8 +3804,11 @@ class DhlDp extends Module
 
         if (Validate::isLoadedObject($order_carrier)) {
             $order = new Order((int)$order_carrier->id_order);
-            $order->shipping_number = $tracking_number;
-            $order->update();
+            // Older PrestaShop versions also store the number on the order itself.
+            if (property_exists($order, 'shipping_number')) {
+                $order->shipping_number = $tracking_number;
+                $order->update();
+            }
             $order_carrier->tracking_number = $tracking_number;
 
             if ($order_carrier->update()) {
@@ -3740,7 +3821,7 @@ class DhlDp extends Module
                     '{firstname}' => $customer->firstname,
                     '{lastname}' => $customer->lastname,
                     '{id_order}' => $order->id,
-                    '{shipping_number}' => $order->shipping_number,
+                    '{shipping_number}' => $tracking_number,
                     '{order_name}' => $order->getUniqReference()
                 );
 

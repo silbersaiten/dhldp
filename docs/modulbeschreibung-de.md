@@ -57,7 +57,7 @@ Zur Laufzeit können DHL-Versand-, Retouren-, Token-, Standort- und Trackingdien
 
 ## Kompatibilität und Grenzen
 
-Der Code deklariert PrestaShop ab `1.6` bis zur laufenden Version; das Changelog nennt Arbeiten für PrestaShop 8 und 9. Ein formaler PHP-Bereich fehlt, dokumentiert sind Korrekturen für PHP 7.2 und 8.4. Der aktuelle Code ist wegen der Signatur von `SoapClient::__doRequest()` nicht mit PHP 8.5 kompatibel. Die konkrete Umgebung muss getestet werden.
+Das Modul wurde mit PrestaShop 9.2.1 und PHP 8.5 getestet. Als Mindestversion ist PrestaShop 1.6 angegeben. DHL und Deutsche Post werden über REST angebunden. Das Modul benötigt keine PHP-Erweiterung für SOAP.
 
 - DHL-Absenderland nur Deutschland und API fest auf 2.1.
 - Livekonten und vertraglich geeignete Produkte erforderlich.
